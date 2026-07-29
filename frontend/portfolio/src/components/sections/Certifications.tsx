@@ -4,6 +4,7 @@ import { useListCertifications } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AutoScrollRow } from "@/components/ui/auto-scroll-row";
+import { useTheme } from "@/contexts/theme-context";
 import { formatFullDate } from "@/lib/date-utils";
 import React from "react";
 
@@ -13,9 +14,29 @@ function parseCertYear(date: string | undefined): number {
   return isNaN(year) ? 0 : year;
 }
 
+function CertLayout({ useMarquee, children }: { useMarquee: boolean; children: React.ReactNode }) {
+  if (useMarquee) {
+    return (
+      <AutoScrollRow speed={35} itemClassName="px-2 py-1">
+        {children}
+      </AutoScrollRow>
+    );
+  }
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-l="cert-grid">
+      {children}
+    </div>
+  );
+}
+
 export function Certifications() {
   const { data: certs, isLoading } = useListCertifications();
   const [previewCert, setPreviewCert] = React.useState<{ name: string; imageUrl: string } | null>(null);
+  const { design } = useTheme();
+
+  // Editorial and Brutalist lay certifications out as a static grid; the other
+  // designs keep the continuously scrolling row.
+  const useMarquee = design === 'terminal' || design === 'soft';
 
   const sorted = React.useMemo(
     () => (Array.isArray(certs) ? [...certs] : []).sort(
@@ -25,7 +46,7 @@ export function Certifications() {
   );
 
   return (
-    <section id="certifications" className="py-24 bg-card/20 border-y border-border relative">
+    <section id="certifications" data-sec="certifications" className="py-24 bg-card/20 border-y border-border relative">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-16">
           <h2 className="text-3xl font-bold tracking-tight mb-2">Certifications</h2>
@@ -53,11 +74,11 @@ export function Certifications() {
           ) : sorted.length === 0 ? (
             <p className="text-sm text-muted-foreground font-mono">No certifications added yet.</p>
           ) : (
-            <AutoScrollRow speed={35} itemClassName="px-2 py-1">
+            <CertLayout useMarquee={useMarquee}>
               {sorted.map((cert) => (
                 <div
                   key={cert.id}
-                  className="bg-background border border-border p-5 w-[280px] hover:border-primary/50 transition-colors group relative flex flex-col"
+                  className={`bg-background border border-border p-5 hover:border-primary/50 transition-colors group relative flex flex-col ${useMarquee ? "w-[280px]" : "w-full h-full"}`}
                 >
                   <div className="absolute top-4 right-4">
                     <CheckCircle2 className="w-4 h-4 text-green-500/70" />
@@ -100,7 +121,7 @@ export function Certifications() {
                   )}
                 </div>
               ))}
-            </AutoScrollRow>
+            </CertLayout>
           )}
         </div>
       </div>

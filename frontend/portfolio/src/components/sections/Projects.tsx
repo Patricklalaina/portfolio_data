@@ -34,7 +34,7 @@ export function Projects() {
   );
 
   return (
-    <section id="projects" className="py-24 relative bg-card/20 border-y border-border">
+    <section id="projects" data-sec="projects" className="py-24 relative bg-card/20 border-y border-border">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-16 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
           <div>
@@ -62,7 +62,7 @@ export function Projects() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div data-l="projects-grid" className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, index) => (
               <div key={index} className="flex flex-col bg-background border border-border h-full">
@@ -102,10 +102,10 @@ export function Projects() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-50px" }}
                   transition={{ duration: 0.4, delay: index * 0.1 }}
-                  className="flex flex-col bg-background border border-border group hover:border-primary/50 transition-colors h-full"
+                  data-l="project-card" className="flex flex-col bg-background border border-border group hover:border-primary/50 transition-colors h-full"
                 >
                   {/* Image / Placeholder Area */}
-                  <div className="h-48 border-b border-border bg-muted/30 relative flex items-center justify-center overflow-hidden">
+                  <div data-l="project-media" className="h-48 border-b border-border bg-muted/30 relative flex items-center justify-center overflow-hidden">
                     {project.imageUrl ? (
                       <img
                         src={project.imageUrl}

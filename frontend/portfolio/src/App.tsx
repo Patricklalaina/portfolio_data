@@ -22,7 +22,7 @@ function Portfolio() {
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/30 selection:text-primary">
       <Navbar />
-      <main>
+      <main data-l="main" className="flex flex-col">
         <Hero />
         <Experience />
         <Certifications />

@@ -22,9 +22,9 @@ export function Contact() {
   const socialLinks = Array.isArray(profile?.socialLinks) ? profile.socialLinks : [];
 
   return (
-    <section id="contact" className="py-24 relative bg-card/10 border-t border-border">
+    <section id="contact" data-sec="contact" className="py-24 relative bg-card/10 border-t border-border">
       <div className="max-w-6xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+        <div data-l="contact-grid" className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           
           {/* Left Column */}
           <div>

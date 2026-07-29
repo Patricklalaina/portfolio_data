@@ -16,8 +16,8 @@ export function Experience() {
   );
 
   return (
-    <section id="experience" className="py-24 relative">
-      <div className="max-w-4xl mx-auto px-6">
+    <section id="experience" data-sec="experience" className="py-24 relative">
+      <div data-l="exp-wrap" className="max-w-4xl mx-auto px-6">
         <div className="mb-16">
           <h2 className="text-3xl font-bold tracking-tight mb-2">Experience</h2>
           <p className="text-muted-foreground font-mono text-sm">/ My professional journey</p>

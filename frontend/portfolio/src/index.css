@@ -472,3 +472,135 @@
 [data-design='brutalist'] * {
   box-shadow: none !important;
 }
+
+/* ─── Design layouts ────────────────────────────────────────────────────────
+   Structure, not just colour. Sections carry data-sec and their inner
+   containers carry data-l, which gives stable hooks to re-grid, re-orient and
+   re-order the page per design without duplicating any component.
+   <main> is a flex column, so `order` genuinely reshuffles the page. */
+
+/* ── Editorial: single column, magazine reading flow ── */
+[data-design='editorial'] [data-l='hero-grid'] {
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  max-width: 52rem;
+}
+[data-design='editorial'] [data-l='hero-stats'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+[data-design='editorial'] [data-l='projects-grid'] {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+/* Wide editorial rows: media on the left, copy on the right. */
+@media (min-width: 768px) {
+  [data-design='editorial'] [data-l='project-card'] {
+    flex-direction: row;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  [data-design='editorial'] [data-l='project-media'] {
+    width: 34%;
+    height: auto;
+    min-height: 13rem;
+    border-bottom: 0;
+    border-right: 1px solid hsl(var(--border));
+    flex-shrink: 0;
+  }
+}
+[data-design='editorial'] [data-l='skills-grid'],
+[data-design='editorial'] [data-l='edu-grid'],
+[data-design='editorial'] [data-l='contact-grid'] {
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+[data-design='editorial'] [data-l='exp-wrap'] {
+  max-width: 46rem;
+}
+/* Reading order: the story of the career first, work samples after. */
+[data-design='editorial'] [data-sec='hero'] { order: 1; }
+[data-design='editorial'] [data-sec='experience'] { order: 2; }
+[data-design='editorial'] [data-sec='education'] { order: 3; }
+[data-design='editorial'] [data-sec='projects'] { order: 4; }
+[data-design='editorial'] [data-sec='skills'] { order: 5; }
+[data-design='editorial'] [data-sec='certifications'] { order: 6; }
+[data-design='editorial'] [data-sec='contact'] { order: 7; }
+
+/* ── Soft: centred hero, roomy two-up cards ── */
+[data-design='soft'] [data-l='hero-grid'] {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  max-width: 48rem;
+  gap: 3rem;
+}
+[data-design='soft'] [data-sec='hero'] p,
+[data-design='soft'] [data-sec='hero'] h1 {
+  margin-left: auto;
+  margin-right: auto;
+}
+[data-design='soft'] [data-l='hero-stats'] {
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+}
+@media (min-width: 768px) {
+  [data-design='soft'] [data-l='projects-grid'] {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+  }
+  [data-design='soft'] [data-l='project-media'] {
+    height: 14rem;
+  }
+}
+[data-design='soft'] [data-l='skills-grid'] { gap: 2rem; }
+[data-design='soft'] [data-l='exp-wrap'] { max-width: 56rem; }
+/* Work first: this design is a showcase. */
+[data-design='soft'] [data-sec='hero'] { order: 1; }
+[data-design='soft'] [data-sec='projects'] { order: 2; }
+[data-design='soft'] [data-sec='skills'] { order: 3; }
+[data-design='soft'] [data-sec='experience'] { order: 4; }
+[data-design='soft'] [data-sec='certifications'] { order: 5; }
+[data-design='soft'] [data-sec='education'] { order: 6; }
+[data-design='soft'] [data-sec='contact'] { order: 7; }
+
+/* ── Brutalist: dense grid, cards sharing hard borders, no gaps ── */
+[data-design='brutalist'] [data-l='hero-grid'] {
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  max-width: 72rem;
+}
+[data-design='brutalist'] [data-l='hero-stats'] {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+}
+[data-design='brutalist'] [data-l='hero-stats'] > * {
+  margin-right: -1px;
+}
+@media (min-width: 768px) {
+  [data-design='brutalist'] [data-l='projects-grid'] {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+  }
+  /* Collapse the seams so the grid reads as one slab. */
+  [data-design='brutalist'] [data-l='project-card'] {
+    margin: 0 -1px -1px 0;
+  }
+  [data-design='brutalist'] [data-l='edu-grid'] {
+    gap: 0;
+  }
+  [data-design='brutalist'] [data-l='edu-grid'] > * {
+    margin: 0 -1px -1px 0;
+  }
+}
+[data-design='brutalist'] [data-l='skills-grid'] { gap: 0; }
+[data-design='brutalist'] [data-l='skills-grid'] > * { margin-right: -1px; }
+[data-design='brutalist'] [data-l='exp-wrap'] { max-width: 64rem; }
+[data-design='brutalist'] [data-l='contact-grid'] { gap: 0; }
+[data-design='brutalist'] [data-sec='hero'] { order: 1; }
+[data-design='brutalist'] [data-sec='projects'] { order: 2; }
+[data-design='brutalist'] [data-sec='experience'] { order: 3; }
+[data-design='brutalist'] [data-sec='skills'] { order: 4; }
+[data-design='brutalist'] [data-sec='education'] { order: 5; }
+[data-design='brutalist'] [data-sec='certifications'] { order: 6; }
+[data-design='brutalist'] [data-sec='contact'] { order: 7; }

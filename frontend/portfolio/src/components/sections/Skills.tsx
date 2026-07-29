@@ -9,7 +9,7 @@ export function Skills() {
   const { data, isLoading } = useGetSkills();
 
   return (
-    <section id="skills" className="py-24 relative">
+    <section id="skills" data-sec="skills" className="py-24 relative">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-16 flex items-end justify-between">
           <div>
@@ -18,7 +18,7 @@ export function Skills() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <div data-l="skills-grid" className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           {isLoading ? (
             Array.from({ length: 3 }).map((_, idx) => (
               <div key={idx} className="border border-border bg-card/30 p-6">

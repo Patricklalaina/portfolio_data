@@ -20,7 +20,7 @@ export function Hero() {
   ];
 
   return (
-    <section className="relative min-h-[100dvh] flex items-center pt-20 overflow-hidden">
+    <section data-sec="hero" className="relative min-h-[100dvh] flex items-center pt-20 overflow-hidden">
       {/* Subtle Dot Grid Background */}
       <div 
         className="absolute inset-0 pointer-events-none opacity-20"
@@ -30,7 +30,7 @@ export function Hero() {
         }}
       />
       
-      <div className="max-w-6xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-16 items-center relative z-10">
+      <div data-l="hero-grid" className="max-w-6xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-16 items-center relative z-10">
         
         {/* Left Content */}
         <motion.div
@@ -130,7 +130,7 @@ export function Hero() {
           className="relative lg:ml-auto w-full max-w-md mx-auto lg:mx-0"
         >
           {/* Stats Grid — computed automatically from Experience, Projects & Certifications */}
-          <div className="grid grid-cols-3 gap-3 mt-4">
+          <div data-l="hero-stats" className="grid grid-cols-3 gap-3 mt-4">
             {isLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="bg-card border border-border p-4 flex flex-col gap-2">
