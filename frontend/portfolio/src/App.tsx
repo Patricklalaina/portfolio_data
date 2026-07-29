@@ -14,6 +14,7 @@ import { Projects } from './components/sections/Projects';
 import { Education } from './components/sections/Education';
 import { Contact } from './components/sections/Contact';
 import { Footer } from './components/sections/Footer';
+import { ChatWidget } from './components/sections/ChatWidget';
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ function Portfolio() {
         <Contact />
       </main>
       <Footer />
+      <ChatWidget />
     </div>
   );
 }

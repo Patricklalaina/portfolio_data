@@ -54,6 +54,19 @@ Create a `.env` file at the project root (loaded by docker-compose automatically
 |----------------|----------|-------------------------------------|
 | `DATABASE_URL` | Yes      | PostgreSQL connection string        |
 | `SESSION_SECRET` | Yes    | Secret for JWT signing              |
+| `HF_TOKEN`     | No       | Hugging Face token enabling the portfolio AI assistant. Without it, `/api/portfolio/chat` returns 503 and the chat widget shows an error. Create one at huggingface.co/settings/tokens with the "Make calls to Inference Providers" permission. |
+| `HF_CHAT_MODEL` | No      | Override the assistant's model. Defaults to `meta-llama/Llama-3.1-8B-Instruct`. Any open-weight chat model served by Hugging Face Inference Providers works. |
+
+### AI assistant
+
+The chat widget answers visitor questions using only the portfolio content stored
+in the database. All sections are serialized into the system prompt on every
+request — no embeddings or vector search, since the whole portfolio is a few
+thousand tokens and fits comfortably in context.
+
+If an answer isn't present in that data, the model replies with a fixed refusal
+sentence (French or English, matching the visitor's language) rather than
+guessing. Requests are rate limited to 8 per minute per IP.
 
 ## Database
 
