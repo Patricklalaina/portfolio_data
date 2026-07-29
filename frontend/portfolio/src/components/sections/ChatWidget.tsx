@@ -166,9 +166,11 @@ export function ChatWidget() {
                 <div
                   key={i}
                   className={
+                    // whitespace-pre-wrap keeps the assistant's line breaks, which is
+                    // what turns its "→ item" lines into an actual list on screen.
                     m.role === "user"
-                      ? "ml-auto max-w-[85%] bg-primary text-primary-foreground px-3 py-2 text-sm leading-relaxed"
-                      : "mr-auto max-w-[85%] border border-border bg-card/30 px-3 py-2 text-sm text-foreground leading-relaxed"
+                      ? "ml-auto max-w-[85%] bg-primary text-primary-foreground px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words"
+                      : "mr-auto max-w-[85%] border border-border bg-card/30 px-3 py-2 text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words"
                   }
                 >
                   {m.content}
