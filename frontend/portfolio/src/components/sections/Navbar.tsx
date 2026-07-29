@@ -4,6 +4,7 @@ import { Menu, X, Download, Briefcase, Award, Code, Layers, GraduationCap, Mail,
 import { useGetProfile } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "@/contexts/theme-context";
+import { DesignPicker } from "./DesignPicker";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -72,6 +73,7 @@ export function Navbar() {
               ))}
             </div>
             <div className="h-4 w-[1px] bg-border" />
+            <DesignPicker />
             <button
               type="button"
               onClick={toggleTheme}
@@ -94,6 +96,7 @@ export function Navbar() {
 
           {/* Mobile Toggle */}
           <div className="md:hidden flex items-center gap-2">
+            <DesignPicker />
             <button
               type="button"
               onClick={toggleTheme}
