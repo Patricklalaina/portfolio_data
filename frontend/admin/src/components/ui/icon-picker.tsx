@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/command';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { apiUrl } from "@/lib/api-base";
 
 // How many results to render at once. The full library has ~1500 icons;
 // search narrows it down instead of rendering everything at once.
@@ -35,7 +36,7 @@ export function isCustomIconImage(value?: string | null): boolean {
 
 async function authFetch(url: string, options: RequestInit = {}) {
   const token = localStorage.getItem('admin_token');
-  return fetch(url, {
+  return fetch(apiUrl(url), {
     ...options,
     headers: {
       ...options.headers,
@@ -120,7 +121,7 @@ export function IconPicker({ value, onChange, placeholder = 'Select an icon…',
         >
           <span className="flex items-center gap-2 truncate">
             {isCustomImage ? (
-              <img src={value!} alt="" className="h-4 w-4 shrink-0 rounded-sm object-cover" />
+              <img src={apiUrl(value)} alt="" className="h-4 w-4 shrink-0 rounded-sm object-cover" />
             ) : isLibraryIcon ? (
               <DynamicIcon name={value as IconName} className="h-4 w-4 shrink-0 text-primary" />
             ) : (
@@ -187,7 +188,7 @@ export function IconPicker({ value, onChange, placeholder = 'Select an icon…',
             {isCustomImage ? (
               <div className="relative">
                 <div className="flex items-center gap-3 rounded-md border p-2">
-                  <img src={value!} alt="" className="h-10 w-10 rounded-sm object-cover border" />
+                  <img src={apiUrl(value)} alt="" className="h-10 w-10 rounded-sm object-cover border" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium truncate">Custom uploaded icon</p>
                     <p className="text-[10px] text-muted-foreground font-mono truncate">{value}</p>

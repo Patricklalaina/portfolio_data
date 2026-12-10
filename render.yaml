@@ -1,0 +1,41 @@
+# Render Blueprint: New → Blueprint → pick this repo.
+# Values marked "sync: false" are asked for in the Render dashboard on first
+# deploy and are never stored in Git.
+services:
+  - type: web
+    name: portfolio-api
+    runtime: docker
+    plan: free
+    # Frankfurt: closest Render region to Madagascar. Create the Neon project in
+    # AWS Europe Central 1 (Frankfurt) too so database calls stay short.
+    region: frankfurt
+    dockerContext: .
+    dockerfilePath: ./backend/api-server/Dockerfile.render
+    healthCheckPath: /api/healthz
+    autoDeploy: true
+    # Only redeploy the API when backend code changes, not on frontend edits.
+    buildFilter:
+      paths:
+        - backend/**
+        - lib/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
+      - key: CORS_ORIGIN
+        sync: false

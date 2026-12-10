@@ -12,10 +12,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { IconPicker } from "@/components/ui/icon-picker";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { apiUrl } from "@/lib/api-base";
 
 async function authFetch(url: string, options: RequestInit = {}) {
   const token = localStorage.getItem('admin_token');
-  return fetch(url, {
+  return fetch(apiUrl(url), {
     ...options,
     headers: {
       ...options.headers,
@@ -194,7 +195,7 @@ export default function ProjectsSection() {
               
               {entry.imageUrl && (
                 <div className="h-32 w-full overflow-hidden border-b">
-                  <img src={entry.imageUrl} alt={`${entry.name} preview`} className="w-full h-full object-cover" />
+                  <img src={apiUrl(entry.imageUrl)} alt={`${entry.name} preview`} className="w-full h-full object-cover" />
                 </div>
               )}
               <CardHeader className="pb-2">
@@ -327,7 +328,7 @@ export default function ProjectsSection() {
                     </div>
                   ) : editingItem.imageUrl ? (
                     <div className="relative group">
-                      <img src={editingItem.imageUrl} alt="Preview" className="w-full h-40 object-cover" />
+                      <img src={apiUrl(editingItem.imageUrl)} alt="Preview" className="w-full h-40 object-cover" />
                       <div className="absolute inset-0 bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                         <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                           <ImagePlus className="w-3.5 h-3.5 mr-1.5" /> Replace

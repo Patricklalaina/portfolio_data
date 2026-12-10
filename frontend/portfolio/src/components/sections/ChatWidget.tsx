@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquare, X, Send, Loader2, Sparkles } from "lucide-react";
+import { apiUrl } from "@/lib/api-base";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -76,7 +77,7 @@ export function ChatWidget() {
     setMessages(nextMessages);
 
     try {
-      const res = await fetch("/api/portfolio/chat", {
+      const res = await fetch(apiUrl("/api/portfolio/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Send prior turns so follow-up questions keep their context.

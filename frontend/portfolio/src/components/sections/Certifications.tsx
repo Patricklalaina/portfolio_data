@@ -7,6 +7,7 @@ import { AutoScrollRow } from "@/components/ui/auto-scroll-row";
 import { useTheme } from "@/contexts/theme-context";
 import { formatFullDate } from "@/lib/date-utils";
 import React from "react";
+import { apiUrl } from "@/lib/api-base";
 
 function parseCertYear(date: string | undefined): number {
   if (!date) return 0;
@@ -134,7 +135,7 @@ export function Certifications() {
           {previewCert && (
             <div className="p-6 pt-4">
               <img
-                src={previewCert.imageUrl}
+                src={apiUrl(previewCert.imageUrl)}
                 alt={`${previewCert.name} certificate`}
                 className="w-full h-auto max-h-[75vh] object-contain border border-border"
               />

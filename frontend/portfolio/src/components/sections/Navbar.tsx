@@ -5,6 +5,7 @@ import { useGetProfile } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "@/contexts/theme-context";
 import { DesignPicker } from "./DesignPicker";
+import { apiUrl } from "@/lib/api-base";
 
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -83,7 +84,7 @@ export function Navbar() {
               {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
             </button>
             <a
-              href="/api/portfolio/resume"
+              href={apiUrl("/api/portfolio/resume")}
               target="_blank"
               rel="noreferrer"
               download="resume.pdf"
@@ -166,7 +167,7 @@ export function Navbar() {
                 {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
               </button>
               <a
-                href="/api/portfolio/resume"
+                href={apiUrl("/api/portfolio/resume")}
                 target="_blank"
                 rel="noreferrer"
                 download="resume.pdf"

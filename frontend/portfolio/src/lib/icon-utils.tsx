@@ -1,5 +1,6 @@
 import type { ElementType } from "react";
 import { DynamicIcon, iconNames, type IconName } from "lucide-react/dynamic";
+import { apiUrl } from "@/lib/api-base";
 
 /**
  * Custom uploaded icons are stored as an image URL (e.g. "/api/portfolio/project-images/…").
@@ -20,7 +21,7 @@ interface ResolvedIconProps {
 /** Renders a custom uploaded image, a Lucide icon by name, or a section-specific fallback. */
 export function ResolvedIcon({ iconKey, className, fallback: Fallback }: ResolvedIconProps) {
   if (isCustomIconImage(iconKey)) {
-    return <img src={iconKey!} alt="" className={className} />;
+    return <img src={apiUrl(iconKey)} alt="" className={className} />;
   }
   if (iconKey && (iconNames as readonly string[]).includes(iconKey)) {
     return <DynamicIcon name={iconKey as IconName} className={className} />;

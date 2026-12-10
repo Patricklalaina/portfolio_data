@@ -15,30 +15,31 @@ const router = Router();
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-// Hugging Face exposes an OpenAI-compatible router in front of many open-weight
-// models, so a plain fetch is enough — no extra SDK dependency needed.
-const HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions";
+// OpenRouter exposes an OpenAI-compatible chat completions API in front of
+// many models, so a plain fetch is enough — no extra SDK dependency needed.
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-// Open-weight, permissively licensed, and solid in both French and English.
-// Overridable so the model can be swapped without a code change if provider
-// availability shifts.
-const DEFAULT_MODEL = "meta-llama/Llama-3.1-8B-Instruct";
+// "openrouter/free" lets OpenRouter pick any currently available free model,
+// so the assistant keeps working when individual free models come and go.
+// Set OPENROUTER_MODEL to pin a specific model (e.g. "<vendor>/<model>:free").
+const DEFAULT_MODEL = "openrouter/free";
 
 const MAX_QUESTION_LENGTH = 500;
 const MAX_HISTORY_MESSAGES = 6;
-const MAX_OUTPUT_TOKENS = 400;
-// Must stay BELOW the function's maxDuration in vercel.json (currently 30s),
-// otherwise Vercel kills the function first and the visitor gets a raw platform
-// error instead of the friendly message below. Raise both together if needed.
-const REQUEST_TIMEOUT_MS = 25_000;
+// Some free models "think" before answering and those tokens count here too,
+// so leave headroom above the ~400 tokens a visible answer needs.
+const MAX_OUTPUT_TOKENS = 800;
+// Free models can be slow to start answering. Render has no request time limit,
+// so this is the only cap; past it the visitor gets the friendly 504 below.
+const REQUEST_TIMEOUT_MS = 45_000;
 
 export const REFUSAL_FR = "Je ne suis pas apte à vous fournir ces informations.";
 export const REFUSAL_EN = "I'm not able to provide that information.";
 
 // ─── Rate limiting ────────────────────────────────────────────────────────────
 
-// In-memory and therefore per-instance: on serverless this resets on cold start
-// and isn't shared across concurrent instances. It's a speed bump against casual
+// In-memory and therefore per-instance: it resets when the Render service
+// restarts or spins down, and isn't shared if you ever run several instances. It's a speed bump against casual
 // abuse, not a hard guarantee — for a strict global cap, back this with Postgres
 // or a KV store.
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -132,7 +133,7 @@ ${context}`;
 // ─── POST /api/portfolio/chat ─────────────────────────────────────────────────
 
 router.post("/portfolio/chat", async (req, res) => {
-  const apiKey = process.env.HF_TOKEN;
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     res.status(503).json({ error: "Chat is not configured on this server." });
     return;
@@ -181,14 +182,19 @@ router.post("/portfolio/chat", async (req, res) => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-    const hfResponse = await fetch(HF_ROUTER_URL, {
+    const llmResponse = await fetch(OPENROUTER_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        // Optional attribution headers: they label the app in your OpenRouter dashboard.
+        ...(process.env.CORS_ORIGIN
+          ? { "HTTP-Referer": process.env.CORS_ORIGIN.split(",")[0]!.trim() }
+          : {}),
+        "X-Title": "Portfolio assistant",
       },
       body: JSON.stringify({
-        model: process.env.HF_CHAT_MODEL || DEFAULT_MODEL,
+        model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
         messages: [
           { role: "system", content: buildSystemPrompt(context) },
           ...history,
@@ -202,17 +208,21 @@ router.post("/portfolio/chat", async (req, res) => {
       signal: controller.signal,
     }).finally(() => clearTimeout(timeout));
 
-    if (!hfResponse.ok) {
-      const detail = await hfResponse.text().catch(() => "");
-      req.log?.error({ status: hfResponse.status, detail }, "Hugging Face request failed");
+    if (!llmResponse.ok) {
+      const detail = await llmResponse.text().catch(() => "");
+      req.log?.error({ status: llmResponse.status, detail }, "OpenRouter request failed");
       res.status(502).json({ error: "The assistant is unavailable right now. Please try again later." });
       return;
     }
 
-    const data = (await hfResponse.json()) as {
+    const data = (await llmResponse.json()) as {
       choices?: { message?: { content?: string } }[];
     };
-    const reply = data.choices?.[0]?.message?.content?.trim();
+    // openrouter/free can route to a reasoning model; drop any <think> block it
+    // leaves in the visible answer.
+    const reply = data.choices?.[0]?.message?.content
+      ?.replace(/<think>[\s\S]*?<\/think>/g, "")
+      .trim();
 
     if (!reply) {
       res.status(502).json({ error: "The assistant returned an empty response." });

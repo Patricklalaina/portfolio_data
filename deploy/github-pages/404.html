@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirection…</title>
+    <script>
+      // GitHub Pages only serves real files. When someone opens a deep link of
+      // the admin panel (e.g. /admin/messages) or reloads it, Pages answers with
+      // this page. We send the visitor to the admin app with the original path in
+      // ?p=, and the admin app puts that path back in the address bar on startup.
+      (function () {
+        var l = window.location;
+        if (l.pathname === "/admin" || l.pathname.indexOf("/admin/") === 0) {
+          var rest = l.pathname.slice("/admin".length) || "/";
+          l.replace("/admin/?p=" + encodeURIComponent(rest + l.search) + l.hash);
+        } else {
+          l.replace("/");
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

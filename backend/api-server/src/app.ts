@@ -25,7 +25,16 @@ app.use(
     },
   }),
 );
-app.use(cors());
+// The site (GitHub Pages) and the API (Render) live on different origins.
+// CORS_ORIGIN lists the site origins allowed to call the API, comma-separated,
+// e.g. "https://patrick.dev,https://www.patrick.dev". Left empty (local dev),
+// every origin is allowed as before.
+const allowedOrigins = (process.env.CORS_ORIGIN ?? "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+app.use(cors(allowedOrigins.length > 0 ? { origin: allowedOrigins } : undefined));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

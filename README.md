@@ -48,25 +48,35 @@ PORT=3000 pnpm --filter @workspace/api-server run dev
 
 ## Environment variables
 
-Create a `.env` file at the project root (loaded by docker-compose automatically):
+Copy `.env.example` to `.env` at the project root (loaded by docker-compose automatically).
 
-| Variable       | Required | Description                         |
-|----------------|----------|-------------------------------------|
-| `DATABASE_URL` | Yes      | PostgreSQL connection string        |
-| `SESSION_SECRET` | Yes    | Secret for JWT signing              |
-| `HF_TOKEN`     | No       | Hugging Face token enabling the portfolio AI assistant. Without it, `/api/portfolio/chat` returns 503 and the chat widget shows an error. Create one at huggingface.co/settings/tokens with the "Make calls to Inference Providers" permission. |
-| `HF_CHAT_MODEL` | No      | Override the assistant's model. Defaults to `meta-llama/Llama-3.1-8B-Instruct`. Any open-weight chat model served by Hugging Face Inference Providers works. |
+| Variable             | Where    | Required | Description |
+|----------------------|----------|----------|-------------|
+| `DATABASE_URL`       | backend  | Yes      | PostgreSQL connection string (Neon in production, keep `?sslmode=require`). |
+| `SESSION_SECRET`     | backend  | Yes      | Secret for JWT signing (admin login). |
+| `ADMIN_USERNAME`     | backend  | Yes      | Admin panel username. |
+| `ADMIN_PASSWORD`     | backend  | Yes      | Admin panel password. |
+| `OPENROUTER_API_KEY` | backend  | No       | Enables the portfolio AI assistant. Without it, `/api/portfolio/chat` returns 503. |
+| `OPENROUTER_MODEL`   | backend  | No       | Model used by the assistant. Defaults to `openrouter/free` (OpenRouter picks an available free model). |
+| `CORS_ORIGIN`        | backend  | Prod     | Site origins allowed to call the API, comma-separated (e.g. `https://you.dev,https://www.you.dev`). Empty = all origins (local dev). |
+| `VITE_API_URL`       | frontend build | Prod | Public URL of the API (e.g. `https://api.you.dev`). Empty = same origin (`/api/...`). |
 
 ### AI assistant
 
 The chat widget answers visitor questions using only the portfolio content stored
-in the database. All sections are serialized into the system prompt on every
-request — no embeddings or vector search, since the whole portfolio is a few
-thousand tokens and fits comfortably in context.
+in the database, through the OpenRouter chat completions API. All sections are
+serialized into the system prompt on every request — no embeddings or vector
+search, since the whole portfolio is a few thousand tokens and fits comfortably
+in context.
 
 If an answer isn't present in that data, the model replies with a fixed refusal
 sentence (French or English, matching the visitor's language) rather than
 guessing. Requests are rate limited to 8 per minute per IP.
+
+## Deployment
+
+Frontend on GitHub Pages (custom `.dev` domain), API on Render, database on Neon.
+Step-by-step guide: [DEPLOY.md](./DEPLOY.md).
 
 ## Database
 

@@ -12,10 +12,11 @@ import { IconPicker } from "@/components/ui/icon-picker";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { formatFullDate } from "@/lib/date-utils";
+import { apiUrl } from "@/lib/api-base";
 
 async function authFetch(url: string, options: RequestInit = {}) {
   const token = localStorage.getItem('admin_token');
-  return fetch(url, {
+  return fetch(apiUrl(url), {
     ...options,
     headers: {
       ...options.headers,
@@ -225,7 +226,7 @@ export default function CertificationsSection() {
           {previewEntry?.imageUrl && (
             <div className="p-6 pt-4">
               <img
-                src={previewEntry.imageUrl}
+                src={apiUrl(previewEntry.imageUrl)}
                 alt={`${previewEntry.name} certificate`}
                 className="w-full h-auto max-h-[70vh] object-contain border border-border rounded-md"
               />
@@ -307,7 +308,7 @@ export default function CertificationsSection() {
                     </div>
                   ) : editingItem.imageUrl ? (
                     <div className="relative group">
-                      <img src={editingItem.imageUrl} alt="Certificate preview" className="w-full h-40 object-cover" />
+                      <img src={apiUrl(editingItem.imageUrl)} alt="Certificate preview" className="w-full h-40 object-cover" />
                       <div className="absolute inset-0 bg-background/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                         <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                           <ImagePlus className="w-3.5 h-3.5 mr-1.5" /> Replace

@@ -4,10 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { FileText, Upload, Trash2, Download, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { apiUrl } from "@/lib/api-base";
 
 async function authFetch(url: string, options: RequestInit = {}) {
   const token = localStorage.getItem('admin_token');
-  return fetch(url, {
+  return fetch(apiUrl(url), {
     ...options,
     headers: {
       ...options.headers,
@@ -127,7 +128,7 @@ export default function ResumePage() {
                 size="sm"
                 asChild
               >
-                <a href="/api/portfolio/resume" target="_blank" rel="noreferrer" download>
+                <a href={apiUrl("/api/portfolio/resume")} target="_blank" rel="noreferrer" download>
                   <Download className="w-4 h-4 mr-1.5" />
                   Preview
                 </a>

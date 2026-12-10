@@ -4,6 +4,7 @@ import { ResolvedIcon } from "@/lib/icon-utils";
 import { useListProjects } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import React from "react";
+import { apiUrl } from "@/lib/api-base";
 
 const PROJ_COLORS: Record<string, string> = {
   blue: "bg-blue-900/20 text-blue-500",
@@ -108,7 +109,7 @@ export function Projects() {
                   <div data-l="project-media" className="h-48 border-b border-border bg-muted/30 relative flex items-center justify-center overflow-hidden">
                     {project.imageUrl ? (
                       <img
-                        src={project.imageUrl}
+                        src={apiUrl(project.imageUrl)}
                         alt={`${project.name} preview`}
                         className="absolute inset-0 w-full h-full object-cover"
                         loading="lazy"
