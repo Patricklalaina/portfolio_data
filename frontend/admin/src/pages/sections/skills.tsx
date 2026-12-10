@@ -117,12 +117,12 @@ export default function SkillsSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Skills</h1>
-          <p className="text-muted-foreground font-mono text-sm">Manage core competencies and tools.</p>
+          <p className="text-muted-foreground text-sm">Manage core competencies and tools.</p>
         </div>
         <Button 
           onClick={handleSave} 
           disabled={updateMutation.isPending}
-          className="font-mono uppercase tracking-wider"
+          
         >
           {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
           Commit Changes
@@ -149,11 +149,11 @@ export default function SkillsSection() {
                 
                 <div className="grid grid-cols-2 gap-4 mb-4 pr-10">
                   <div className="space-y-2">
-                    <Label className="text-xs font-mono uppercase text-muted-foreground">Category Title</Label>
+                    <Label className="text-sm font-semibold">Category Title</Label>
                     <Input value={category.title} onChange={e => updateCategory(catIndex, "title", e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs font-mono uppercase text-muted-foreground">Icon</Label>
+                    <Label className="text-sm font-semibold">Icon</Label>
                     <IconPicker
                       value={category.iconKey}
                       onChange={(value) => updateCategory(catIndex, "iconKey", value)}
@@ -162,7 +162,7 @@ export default function SkillsSection() {
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-xs font-mono uppercase text-muted-foreground">Skills inside {category.title}</Label>
+                  <Label className="text-sm font-semibold">Skills inside {category.title}</Label>
                   
                   {category.skills.map((skill, skillIndex) => (
                     <div key={skillIndex} className="flex items-center gap-3">
@@ -188,14 +188,14 @@ export default function SkillsSection() {
                     </div>
                   ))}
                   
-                  <Button variant="outline" size="sm" onClick={() => addSkill(catIndex)} className="font-mono text-xs w-full">
+                  <Button variant="outline" size="sm" onClick={() => addSkill(catIndex)} className="text-xs w-full">
                     <Plus className="w-3 h-3 mr-2" /> Add Skill
                   </Button>
                 </div>
               </div>
             ))}
             
-            <Button variant="secondary" onClick={addCategory} className="w-full font-mono border-dashed border-2">
+            <Button variant="secondary" onClick={addCategory} className="w-full border-dashed border-2">
               <Plus className="w-4 h-4 mr-2" /> Add New Category
             </Button>
           </CardContent>

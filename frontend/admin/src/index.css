@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/figtree';
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -52,6 +52,7 @@
 
   --font-sans: var(--app-font-sans);
   --font-mono: var(--app-font-mono);
+  --font-display: var(--app-font-display);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -60,111 +61,146 @@
 }
 
 /* Light theme — crisp, high-contrast, matches the amber/mono identity of the portfolio */
+/* ─── Palette ────────────────────────────────────────────────────────────────
+   Light: paper white, navy ink, cobalt accent, mist-blue surfaces.
+   Dark:  night navy with an ice-blue accent (not black: the site stays blue).
+   Values are HSL triplets consumed through hsl(var(--x)). */
 :root {
   color-scheme: light;
+  --button-outline: rgba(15, 27, 51, 0.08);
+  --badge-outline: rgba(15, 27, 51, 0.05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(15, 27, 51, 0.03);
+  --elevate-2: rgba(15, 27, 51, 0.06);
 
-  --background: 40 20% 98%;
-  --foreground: 240 10% 12%;
-  --border: 240 12% 88%;
-  --input: 240 12% 85%;
-  --ring: 38 75% 32%;
+  --background: 0 0% 100%;          /* #FFFFFF paper */
+  --foreground: 221 55% 13%;        /* #0F1B33 ink */
+  --border: 220 45% 92%;            /* #E2E8F4 line */
 
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 12%;
-  --card-border: 240 12% 88%;
+  --card-foreground: 221 55% 13%;
+  --card-border: 220 45% 92%;
+
+  --sidebar: 222 100% 97%;
+  --sidebar-foreground: 221 55% 13%;
+  --sidebar-border: 220 45% 92%;
+  --sidebar-primary: 225 76% 50%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 222 100% 97%;
+  --sidebar-accent-foreground: 221 55% 13%;
+  --sidebar-ring: 225 76% 50%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 12%;
-  --popover-border: 240 12% 88%;
+  --popover-foreground: 221 55% 13%;
+  --popover-border: 220 45% 92%;
 
-  /* Darkened amber — keeps the brand hue while meeting text contrast on white */
-  --primary: 38 75% 32%;
+  --primary: 225 76% 50%;           /* #1F4FE0 cobalt */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 240 15% 94%;
-  --secondary-foreground: 240 10% 15%;
+  --secondary: 222 100% 97%;        /* #EEF3FF mist */
+  --secondary-foreground: 221 55% 13%;
 
-  --muted: 240 15% 95%;
-  --muted-foreground: 240 8% 40%;
+  --muted: 222 100% 97%;
+  --muted-foreground: 220 12% 41%;  /* #5B6475 slate */
 
-  --accent: 240 15% 93%;
-  --accent-foreground: 240 10% 15%;
+  --accent: 222 100% 95%;
+  --accent-foreground: 225 76% 40%;
 
-  --destructive: 0 72% 42%;
+  --destructive: 0 72% 45%;
   --destructive-foreground: 0 0% 100%;
 
-  --chart-1: 38 75% 32%;
-  --chart-2: 200 45% 35%;
-  --chart-3: 150 35% 30%;
-  --chart-4: 300 30% 38%;
-  --chart-5: 0 45% 42%;
+  --input: 220 40% 88%;
+  --ring: 225 76% 50%;
 
-  /* Sidebar — subtly distinct from body */
-  --sidebar: 40 25% 96%;
-  --sidebar-foreground: 240 10% 20%;
-  --sidebar-border: 240 12% 88%;
-  --sidebar-primary: 38 75% 32%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 15% 91%;
-  --sidebar-accent-foreground: 240 10% 15%;
-  --sidebar-ring: 38 75% 32%;
+  /* Pin tile tints, one per project colour key — all blue, light to deep. */
+  --tile-1: 225 76% 50%;  --tile-1-fg: 0 0% 100%;       /* cobalt */
+  --tile-2: 221 55% 13%;  --tile-2-fg: 217 100% 78%;    /* ink + ice */
+  --tile-3: 219 100% 91%; --tile-3-fg: 225 76% 40%;     /* sky */
+  --tile-4: 222 100% 96%; --tile-4-fg: 221 55% 13%;     /* mist */
+  --tile-5: 214 90% 82%;  --tile-5-fg: 221 55% 13%;     /* cornflower */
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-mono: 'JetBrains Mono', monospace;
+  --chart-1: 225 76% 50%;
+  --chart-2: 214 90% 62%;
+  --chart-3: 221 55% 13%;
+  --chart-4: 199 80% 45%;
+  --chart-5: 240 50% 60%;
 
-  /* Sharp corners matching portfolio aesthetic */
-  --radius: 0.25rem;
+  --app-font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --app-font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius: 1rem;
+
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px hsl(221 55% 13% / 0.06);
+  --shadow: 0 1px 3px hsl(221 55% 13% / 0.08);
+  --shadow-md: 0 4px 12px hsl(221 55% 13% / 0.08);
+  --shadow-lg: 0 8px 24px hsl(221 55% 13% / 0.10);
+  --shadow-xl: 0 12px 32px hsl(221 55% 13% / 0.12);
+  --shadow-2xl: 0 24px 48px hsl(221 55% 13% / 0.16);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
 }
 
-/* Portfolio-matching dark theme with muted amber accent */
 .dark {
   color-scheme: dark;
+  --button-outline: rgba(230, 237, 249, 0.1);
+  --badge-outline: rgba(230, 237, 249, 0.06);
+  --elevate-1: rgba(230, 237, 249, 0.03);
+  --elevate-2: rgba(230, 237, 249, 0.06);
 
-  /* Deep near-black background — matches portfolio #0A0A0B */
-  --background: 240 5% 4%;
-  --foreground: 240 5% 85%;
-  --border: 240 4% 12%;
-  --input: 240 4% 15%;
-  --ring: 38 60% 55%;
+  --background: 218 53% 12%;        /* #0E1A2E night navy */
+  --foreground: 218 63% 94%;        /* #E6EDF9 */
+  --border: 218 37% 22%;            /* #23324D */
 
-  --card: 240 6% 6%;
-  --card-foreground: 240 5% 85%;
-  --card-border: 240 4% 12%;
+  --card: 218 46% 16%;              /* #16233B */
+  --card-foreground: 218 63% 94%;
+  --card-border: 218 37% 22%;
 
-  --popover: 240 6% 6%;
-  --popover-foreground: 240 5% 85%;
-  --popover-border: 240 4% 12%;
+  --sidebar: 218 46% 16%;
+  --sidebar-foreground: 218 63% 94%;
+  --sidebar-border: 218 37% 22%;
+  --sidebar-primary: 217 100% 78%;
+  --sidebar-primary-foreground: 218 53% 12%;
+  --sidebar-accent: 218 40% 20%;
+  --sidebar-accent-foreground: 218 63% 94%;
+  --sidebar-ring: 217 100% 78%;
 
-  /* Muted amber accent — portfolio primary */
-  --primary: 38 60% 55%;
-  --primary-foreground: 0 0% 0%;
+  --popover: 218 46% 16%;
+  --popover-foreground: 218 63% 94%;
+  --popover-border: 218 37% 22%;
 
-  --secondary: 240 4% 12%;
-  --secondary-foreground: 240 5% 85%;
+  --primary: 217 100% 78%;          /* #8DB8FF ice */
+  --primary-foreground: 218 53% 12%;
 
-  --muted: 240 4% 10%;
-  --muted-foreground: 240 5% 60%;
+  --secondary: 218 46% 16%;
+  --secondary-foreground: 218 63% 94%;
 
-  --accent: 240 4% 12%;
-  --accent-foreground: 240 5% 85%;
+  --muted: 218 46% 16%;
+  --muted-foreground: 218 21% 68%;  /* #9AA8BF */
 
-  --destructive: 0 60% 50%;
-  --destructive-foreground: 0 0% 98%;
+  --accent: 218 40% 20%;
+  --accent-foreground: 217 100% 85%;
 
-  --chart-1: 38 60% 55%;
-  --chart-2: 200 20% 50%;
-  --chart-3: 150 20% 40%;
-  --chart-4: 300 20% 40%;
-  --chart-5: 0 20% 50%;
+  --destructive: 0 70% 62%;
+  --destructive-foreground: 218 53% 12%;
 
-  --sidebar: 240 6% 3%;
-  --sidebar-foreground: 240 5% 80%;
-  --sidebar-border: 240 4% 10%;
-  --sidebar-primary: 38 60% 55%;
-  --sidebar-primary-foreground: 0 0% 0%;
-  --sidebar-accent: 240 5% 9%;
-  --sidebar-accent-foreground: 240 5% 90%;
-  --sidebar-ring: 38 60% 55%;
+  --input: 218 37% 26%;
+  --ring: 217 100% 78%;
+
+  --tile-1: 225 70% 55%;  --tile-1-fg: 0 0% 100%;
+  --tile-2: 218 46% 20%;  --tile-2-fg: 217 100% 78%;
+  --tile-3: 220 45% 30%;  --tile-3-fg: 217 100% 88%;
+  --tile-4: 218 46% 16%;  --tile-4-fg: 218 63% 94%;
+  --tile-5: 214 60% 40%;  --tile-5-fg: 0 0% 100%;
+
+  --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.3);
+  --shadow: 0 1px 3px hsl(0 0% 0% / 0.3);
+  --shadow-md: 0 4px 12px hsl(0 0% 0% / 0.3);
+  --shadow-lg: 0 8px 24px hsl(0 0% 0% / 0.35);
+  --shadow-xl: 0 12px 32px hsl(0 0% 0% / 0.4);
+  --shadow-2xl: 0 24px 48px hsl(0 0% 0% / 0.45);
 }
 
 @layer base {
@@ -174,4 +210,19 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+  h1, h2, h3 {
+    font-family: var(--app-font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
+}
+
+.font-display {
+  font-family: var(--app-font-display);
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

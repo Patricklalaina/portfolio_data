@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useAdminLogin } from "@workspace/api-client-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, TerminalSquare } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -27,8 +26,8 @@ export default function Login() {
         },
         onError: () => {
           toast({
-            title: "Access Denied",
-            description: "Invalid credentials.",
+            title: "Sign-in failed",
+            description: "Wrong username or password.",
             variant: "destructive",
           });
         }
@@ -37,58 +36,47 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-xl border-border">
-        <CardHeader className="space-y-3 pb-6 border-b border-border/50 mb-6 bg-muted/30">
-          <div className="w-12 h-12 bg-primary/10 text-primary rounded-lg flex items-center justify-center mb-2">
-            <TerminalSquare className="w-6 h-6" />
+    <div className="min-h-screen w-full flex items-center justify-center bg-secondary p-4">
+      <div className="w-full max-w-sm rounded-3xl bg-background p-8">
+        <span className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center font-display font-bold">
+          PR
+        </span>
+        <h1 className="mt-5 text-3xl font-extrabold">Sign in</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Manage the content of your portfolio.</p>
+
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <div className="space-y-1.5">
+            <Label htmlFor="username" className="font-semibold">Username</Label>
+            <Input
+              id="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              autoComplete="username"
+            />
           </div>
-          <CardTitle className="text-2xl font-bold">System Access</CardTitle>
-          <CardDescription className="font-mono text-xs">
-            Authenticate to access the portfolio control panel.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="username" className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Operator ID</Label>
-              <Input 
-                id="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username"
-                className="font-mono"
-                required
-                autoComplete="username"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password" className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Passcode</Label>
-              <Input 
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="font-mono"
-                required
-                autoComplete="current-password"
-              />
-            </div>
-            <Button 
-              type="submit" 
-              className="w-full font-mono uppercase tracking-wider" 
-              disabled={loginMutation.isPending}
-            >
-              {loginMutation.isPending ? (
-                <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Verifying</>
-              ) : (
-                "Initialize Session"
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="font-semibold">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+          </div>
+          <Button type="submit" className="w-full h-11" disabled={loginMutation.isPending}>
+            {loginMutation.isPending ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Signing in
+              </>
+            ) : (
+              "Sign in"
+            )}
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

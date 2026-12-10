@@ -72,9 +72,9 @@ export default function Dashboard() {
 
   if (error) {
     return (
-      <div className="p-6 border border-destructive/20 bg-destructive/5 rounded-lg text-destructive">
-        <h2 className="text-lg font-bold mb-2 flex items-center"><Activity className="mr-2 h-5 w-5" /> System Error</h2>
-        <p>Failed to retrieve dashboard statistics. Ensure API is reachable.</p>
+      <div className="p-6 bg-destructive/10 rounded-3xl text-destructive">
+        <h2 className="text-lg font-bold mb-2 flex items-center"><Activity className="mr-2 h-5 w-5" /> The dashboard couldn't load</h2>
+        <p>The API didn't respond. If it was asleep, wait a minute and reload the page.</p>
       </div>
     );
   }
@@ -82,21 +82,21 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight mb-2">Dashboard</h1>
-        <p className="text-muted-foreground font-mono text-sm">System overview and portfolio metrics.</p>
+        <h1 className="text-4xl font-extrabold mb-2">Dashboard</h1>
+        <p className="text-muted-foreground">Messages and content at a glance.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground font-mono uppercase tracking-wider">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Total Messages
             </CardTitle>
             <Inbox className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold font-mono">{stats?.totalMessages || 0}</div>
-            <p className="text-xs text-muted-foreground mt-2 font-mono">
+            <div className="text-4xl font-bold">{stats?.totalMessages || 0}</div>
+            <p className="text-xs text-muted-foreground mt-2">
               {stats?.lastMessageAt ? `Last: ${format(new Date(stats.lastMessageAt), 'MMM d, yyyy HH:mm')}` : 'No messages'}
             </p>
           </CardContent>
@@ -104,27 +104,27 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground font-mono uppercase tracking-wider">
+            <CardTitle className="text-sm font-medium text-muted-foreground">
               Active Sections
             </CardTitle>
             <LayoutTemplate className="h-4 w-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold font-mono">{stats?.sections.length || 0}</div>
-            <p className="text-xs text-muted-foreground mt-2 font-mono">Managed content blocks</p>
+            <div className="text-4xl font-bold">{stats?.sections.length || 0}</div>
+            <p className="text-xs text-muted-foreground mt-2">Managed content blocks</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-primary text-primary-foreground border-primary">
+        <Card className="bg-primary text-primary-foreground border-0">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-primary-foreground/80 font-mono uppercase tracking-wider">
-              System Status
+            <CardTitle className="text-sm font-medium text-primary-foreground/80">
+              API
             </CardTitle>
             <Activity className="h-4 w-4 text-primary-foreground/80" />
           </CardHeader>
           <CardContent>
-            <div className="text-4xl font-bold font-mono">OK</div>
-            <p className="text-xs text-primary-foreground/80 mt-2 font-mono">All services operational</p>
+            <div className="text-4xl font-bold">Online</div>
+            <p className="text-xs text-primary-foreground/80 mt-2">Connected and serving the site</p>
           </CardContent>
         </Card>
       </div>
@@ -136,7 +136,7 @@ export default function Dashboard() {
               <TrendingUp className="h-4 w-4 text-primary" />
               Messages — Last 14 Days
             </CardTitle>
-            <CardDescription className="font-mono text-xs">Contact form submissions over time</CardDescription>
+            <CardDescription className="text-xs">Contact form submissions over time</CardDescription>
           </CardHeader>
           <CardContent>
             {messagesLoading ? (
@@ -174,13 +174,13 @@ export default function Dashboard() {
               <Clock3 className="h-4 w-4 text-primary" />
               Content Freshness
             </CardTitle>
-            <CardDescription className="font-mono text-xs">Days since each section was last edited</CardDescription>
+            <CardDescription className="text-xs">Days since each section was last edited</CardDescription>
           </CardHeader>
           <CardContent>
             {isLoading ? (
               <Skeleton className="h-[220px] w-full" />
             ) : sectionFreshness.length === 0 ? (
-              <div className="h-[220px] flex items-center justify-center text-sm text-muted-foreground font-mono">
+              <div className="h-[220px] flex items-center justify-center text-sm text-muted-foreground">
                 No sections yet
               </div>
             ) : (
@@ -230,7 +230,7 @@ export default function Dashboard() {
                   <CardTitle className="text-lg capitalize group-hover:text-primary transition-colors">{sec.section}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-xs text-muted-foreground font-mono">
+                  <p className="text-xs text-muted-foreground">
                     Updated: {format(new Date(sec.updatedAt), 'yyyy-MM-dd HH:mm:ss')}
                   </p>
                 </CardContent>

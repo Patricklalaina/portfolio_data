@@ -268,9 +268,10 @@
    Pins flow top-to-bottom in CSS columns, like a Pinterest board. */
 .board {
   column-gap: 1rem;
-  columns: 2;
+  columns: 1;
 }
-@media (min-width: 768px) { .board { columns: 3; column-gap: 1.25rem; } }
+@media (min-width: 560px) { .board { columns: 2; } }
+@media (min-width: 900px) { .board { columns: 3; column-gap: 1.25rem; } }
 @media (min-width: 1100px) { .board { columns: 4; } }
 .board > * {
   break-inside: avoid;

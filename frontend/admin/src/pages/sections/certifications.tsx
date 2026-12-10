@@ -147,9 +147,9 @@ export default function CertificationsSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Certifications</h1>
-          <p className="text-muted-foreground font-mono text-sm">Professional credentials and achievements.</p>
+          <p className="text-muted-foreground text-sm">Professional credentials and achievements.</p>
         </div>
-        <Button onClick={openNew} className="font-mono uppercase tracking-wider">
+        <Button onClick={openNew} >
           <Plus className="w-4 h-4 mr-2" /> Add Credential
         </Button>
       </div>
@@ -158,7 +158,7 @@ export default function CertificationsSection() {
         {entries.length === 0 ? (
           <Card className="col-span-full border-dashed bg-muted/10">
             <CardContent className="flex flex-col items-center justify-center h-48 text-muted-foreground">
-              <p className="font-mono text-sm mb-4">No certifications found</p>
+              <p className="text-sm mb-4">No certifications found</p>
               <Button variant="outline" onClick={openNew}><Plus className="w-4 h-4 mr-2" /> Add First</Button>
             </CardContent>
           </Card>
@@ -185,11 +185,11 @@ export default function CertificationsSection() {
                   <h3 className="font-semibold text-lg leading-tight pr-16">{entry.name}</h3>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground font-medium">{entry.org}</span>
-                    <span className="text-muted-foreground font-mono text-xs">{formatFullDate(entry.date)}</span>
+                    <span className="text-muted-foreground text-xs">{formatFullDate(entry.date)}</span>
                   </div>
                   {entry.credentialId && (
                     <div className="pt-2">
-                      <span className="inline-flex items-center rounded-md bg-muted px-2 py-1 text-xs font-mono text-muted-foreground">
+                      <span className="inline-flex items-center rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
                         ID: {entry.credentialId}
                       </span>
                     </div>
@@ -304,7 +304,7 @@ export default function CertificationsSection() {
                   {imageUploadMutation.isPending ? (
                     <div className="flex flex-col items-center gap-2 text-muted-foreground py-4">
                       <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                      <p className="text-xs font-mono">Uploading…</p>
+                      <p className="text-xs">Uploading…</p>
                     </div>
                   ) : editingItem.imageUrl ? (
                     <div className="relative group">
@@ -327,7 +327,7 @@ export default function CertificationsSection() {
                     <div className="flex flex-col items-center gap-2 text-muted-foreground py-2">
                       <ImagePlus className="w-7 h-7 text-muted-foreground/40" />
                       <p className="text-xs font-medium text-foreground">Drop a certificate image here or click to browse</p>
-                      <p className="text-[10px] font-mono">PNG, JPEG, WEBP, GIF, or SVG · max 5 MB</p>
+                      <p className="text-[10px]">PNG, JPEG, WEBP, GIF, or SVG · max 5 MB</p>
                     </div>
                   )}
                 </div>

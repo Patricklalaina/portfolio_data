@@ -159,9 +159,9 @@ export default function ProjectsSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Projects</h1>
-          <p className="text-muted-foreground font-mono text-sm">Featured work and portfolio pieces.</p>
+          <p className="text-muted-foreground text-sm">Featured work and portfolio pieces.</p>
         </div>
-        <Button onClick={openNew} className="font-mono uppercase tracking-wider">
+        <Button onClick={openNew} >
           <Plus className="w-4 h-4 mr-2" /> Add Project
         </Button>
       </div>
@@ -170,7 +170,7 @@ export default function ProjectsSection() {
         {entries.length === 0 ? (
           <Card className="col-span-full border-dashed bg-muted/10">
             <CardContent className="flex flex-col items-center justify-center h-48 text-muted-foreground">
-              <p className="font-mono text-sm mb-4">No projects found</p>
+              <p className="text-sm mb-4">No projects found</p>
               <Button variant="outline" onClick={openNew}><Plus className="w-4 h-4 mr-2" /> Create First Project</Button>
             </CardContent>
           </Card>
@@ -204,12 +204,12 @@ export default function ProjectsSection() {
                 </div>
                 <div className="flex items-center gap-2 flex-wrap mt-1">
                   {entry.category && (
-                    <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px] font-mono uppercase tracking-wide">
+                    <span className="px-2 py-0.5 bg-primary/10 text-primary rounded text-[10px]">
                       {entry.category}
                     </span>
                   )}
                   {entry.stars > 0 && (
-                    <div className="flex items-center text-amber-500 text-xs font-mono">
+                    <div className="flex items-center text-amber-500 text-xs">
                       <Star className="w-3 h-3 fill-current mr-1" /> {entry.stars} stars
                     </div>
                   )}
@@ -221,18 +221,18 @@ export default function ProjectsSection() {
                 <div className="mt-4 pt-4 border-t space-y-3">
                   <div className="flex flex-wrap gap-1">
                     {entry.tech.slice(0, 4).map((t, i) => (
-                      <span key={i} className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-mono uppercase">
+                      <span key={i} className="px-2 py-0.5 bg-muted text-muted-foreground rounded-full text-[11px]">
                         {t}
                       </span>
                     ))}
                     {entry.tech.length > 4 && (
-                      <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded text-[10px] font-mono uppercase">
+                      <span className="px-2 py-0.5 bg-muted text-muted-foreground rounded-full text-[11px]">
                         +{entry.tech.length - 4}
                       </span>
                     )}
                   </div>
                   
-                  <div className="flex items-center gap-4 text-xs font-mono">
+                  <div className="flex items-center gap-4 text-xs">
                     {entry.liveUrl && (
                       <a href={entry.liveUrl} target="_blank" rel="noopener noreferrer" className="text-primary flex items-center hover:underline">
                         <LinkIcon className="w-3 h-3 mr-1" /> Live Demo
@@ -324,7 +324,7 @@ export default function ProjectsSection() {
                   {imageUploadMutation.isPending ? (
                     <div className="flex flex-col items-center gap-2 text-muted-foreground py-4">
                       <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                      <p className="text-xs font-mono">Uploading…</p>
+                      <p className="text-xs">Uploading…</p>
                     </div>
                   ) : editingItem.imageUrl ? (
                     <div className="relative group">
@@ -347,7 +347,7 @@ export default function ProjectsSection() {
                     <div className="flex flex-col items-center gap-2 text-muted-foreground py-2">
                       <ImagePlus className="w-7 h-7 text-muted-foreground/40" />
                       <p className="text-xs font-medium text-foreground">Drop a screenshot here or click to browse</p>
-                      <p className="text-[10px] font-mono">PNG, JPEG, WEBP, GIF, or SVG · max 5 MB</p>
+                      <p className="text-[10px]">PNG, JPEG, WEBP, GIF, or SVG · max 5 MB</p>
                     </div>
                   )}
                 </div>

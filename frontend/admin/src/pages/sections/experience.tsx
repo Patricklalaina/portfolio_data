@@ -104,9 +104,9 @@ export default function ExperienceSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Experience</h1>
-          <p className="text-muted-foreground font-mono text-sm">Work history and roles.</p>
+          <p className="text-muted-foreground text-sm">Work history and roles.</p>
         </div>
-        <Button onClick={openNew} className="font-mono uppercase tracking-wider">
+        <Button onClick={openNew} >
           <Plus className="w-4 h-4 mr-2" /> Add Entry
         </Button>
       </div>
@@ -115,7 +115,7 @@ export default function ExperienceSection() {
         {entries.length === 0 ? (
           <Card className="border-dashed bg-muted/10">
             <CardContent className="flex flex-col items-center justify-center h-48 text-muted-foreground">
-              <p className="font-mono text-sm mb-4">No experience entries found</p>
+              <p className="text-sm mb-4">No experience entries found</p>
               <Button variant="outline" onClick={openNew}><Plus className="w-4 h-4 mr-2" /> Create First Entry</Button>
             </CardContent>
           </Card>
@@ -130,10 +130,10 @@ export default function ExperienceSection() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-lg">{entry.role}</h3>
-                      <Badge variant="secondary" className="font-mono text-[10px] uppercase">{entry.employmentType}</Badge>
+                      <Badge variant="secondary" className="text-[11px]">{entry.employmentType}</Badge>
                     </div>
                     <p className="text-muted-foreground text-sm font-medium">{entry.company}</p>
-                    <p className="text-muted-foreground font-mono text-xs">{formatDateRange(entry.startDate, entry.endDate)}</p>
+                    <p className="text-muted-foreground text-xs">{formatDateRange(entry.startDate, entry.endDate)}</p>
                   </div>
                   
                   <div className="flex items-center gap-2 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">

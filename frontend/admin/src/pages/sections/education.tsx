@@ -97,9 +97,9 @@ export default function EducationSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Education</h1>
-          <p className="text-muted-foreground font-mono text-sm">Academic background and degrees.</p>
+          <p className="text-muted-foreground text-sm">Academic background and degrees.</p>
         </div>
-        <Button onClick={openNew} className="font-mono uppercase tracking-wider">
+        <Button onClick={openNew} >
           <Plus className="w-4 h-4 mr-2" /> Add Entry
         </Button>
       </div>
@@ -108,7 +108,7 @@ export default function EducationSection() {
         {entries.length === 0 ? (
           <Card className="border-dashed bg-muted/10">
             <CardContent className="flex flex-col items-center justify-center h-48 text-muted-foreground">
-              <p className="font-mono text-sm mb-4">No education entries found</p>
+              <p className="text-sm mb-4">No education entries found</p>
               <Button variant="outline" onClick={openNew}><Plus className="w-4 h-4 mr-2" /> Add First</Button>
             </CardContent>
           </Card>
@@ -123,7 +123,7 @@ export default function EducationSection() {
                   <div className="space-y-1">
                     <h3 className="font-semibold text-lg">{entry.degree}</h3>
                     <p className="text-muted-foreground text-sm font-medium">{entry.institution}</p>
-                    <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground mt-1">
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
                       <span>{formatDateRange(entry.startDate, entry.endDate)}</span>
                       {entry.focus && (
                         <>

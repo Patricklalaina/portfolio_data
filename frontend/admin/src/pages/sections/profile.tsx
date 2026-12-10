@@ -90,12 +90,12 @@ export default function ProfileSection() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-2">Profile</h1>
-          <p className="text-muted-foreground font-mono text-sm">Manage core identity and contact details.</p>
+          <p className="text-muted-foreground text-sm">Manage core identity and contact details.</p>
         </div>
         <Button 
           onClick={form.handleSubmit(onSubmit)} 
           disabled={updateMutation.isPending || !form.formState.isDirty}
-          className="font-mono uppercase tracking-wider"
+          
         >
           {updateMutation.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
           Commit Changes
@@ -179,7 +179,7 @@ export default function ProfileSection() {
               <div className="flex items-center justify-between p-3 border rounded-md bg-muted/20">
                 <div className="space-y-0.5">
                   <Label>Available for Work</Label>
-                  <div className="text-xs text-muted-foreground font-mono">Shows open to work badge</div>
+                  <div className="text-xs text-muted-foreground">Shows open to work badge</div>
                 </div>
                 <Switch 
                   checked={form.watch("availableForWork")} 
@@ -250,7 +250,7 @@ export default function ProfileSection() {
                 variant="outline"
                 size="sm"
                 onClick={() => appendContact({ id: Date.now(), label: "", value: "", url: "", iconKey: "mail" })}
-                className="w-full font-mono text-xs"
+                className="w-full text-xs"
               >
                 <Plus className="w-4 h-4 mr-2" /> Add Contact Entry
               </Button>
@@ -299,7 +299,7 @@ export default function ProfileSection() {
                 variant="outline"
                 size="sm"
                 onClick={() => appendSocial({ id: Date.now(), platform: "", url: "", iconKey: "link" })}
-                className="w-full font-mono text-xs"
+                className="w-full text-xs"
               >
                 <Plus className="w-4 h-4 mr-2" /> Add Social Link
               </Button>
