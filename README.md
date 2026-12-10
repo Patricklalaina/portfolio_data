@@ -75,7 +75,8 @@ guessing. Requests are rate limited to 8 per minute per IP.
 
 ## Deployment
 
-Frontend on GitHub Pages (custom `.dev` domain), API on Render, database on Neon.
+Frontend (static site) and API on Render, database on Neon, chat through OpenRouter.
+Both Render services are defined in `render.yaml`.
 Step-by-step guide: [DEPLOY.md](./DEPLOY.md).
 
 ## Database

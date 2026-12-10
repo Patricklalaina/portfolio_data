@@ -1,145 +1,117 @@
-# Déploiement : GitHub Pages + Render + Neon + OpenRouter
+# Déploiement : Render (site + API) + Neon + OpenRouter
 
 ```
-Visiteur ──► https://ton-domaine.dev        (GitHub Pages : portfolio + /admin/)
+Visiteur ──► https://patrick-ai.onrender.com     (Render, site statique : portfolio + /admin/)
                  │  appels API (CORS)
                  ▼
-             https://api.ton-domaine.dev    (Render : API Express, Docker)
+             https://portfolio-api.onrender.com     (Render, API Express en Docker)
                  │                 │
                  ▼                 ▼
                Neon            OpenRouter
-           (PostgreSQL)     (chat, modèle gratuit)
+           (PostgreSQL)     (chat, openrouter/free)
 ```
 
-Dans tout ce guide, remplace `ton-domaine.dev` par ton vrai domaine et `TON-USER` par ton identifiant GitHub.
-
----
-
-## 0. Avant de commencer
-
-- **Un domaine `.dev` acheté** chez un registrar (Cloudflare, Porkbun, Namecheap, Google/Squarespace…). Les `.dev` imposent le HTTPS, GitHub Pages et Render le fournissent automatiquement.
-- **Un dépôt GitHub public** : GitHub Pages est gratuit pour les dépôts publics (un dépôt privé demande un compte payant). Aucun secret n'est dans le code : ils vivent tous dans Render.
-- Pousse le code :
-  ```bash
-  git init && git add . && git commit -m "Deploy: GitHub Pages + Render + Neon + OpenRouter"
-  git branch -M main
-  git remote add origin https://github.com/TON-USER/portfolio.git
-  git push -u origin main
-  ```
+Les deux services Render sont décrits dans `render.yaml` et se créent en une seule fois.
+Dans ce guide, remplace `TON-USER` par ton identifiant GitHub.
 
 ---
 
 ## 1. Base de données : Neon
 
-1. Crée un compte sur **neon.tech** → **New Project**.
-   - Région : **AWS Europe Central 1 (Frankfurt)**, la même que le serveur Render, pour des requêtes rapides.
-2. Onglet **Connect** → copie la *connection string*. Elle ressemble à :
+1. Sur **neon.tech**, clique **New Project** et choisis la région **AWS Europe Central 1 (Frankfurt)**, la même que Render.
+2. Dans l'onglet **Connect**, copie la *connection string*. Garde `?sslmode=require` à la fin :
    ```
    postgresql://neondb_owner:xxxx@ep-xxxx-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require
    ```
-   Garde bien `?sslmode=require` à la fin.
-3. Les tables sont créées **automatiquement** au démarrage de l'API (script `lib/db/migrate.mjs`), rien à faire à la main.
+3. Les tables sont créées **automatiquement** au démarrage de l'API.
 
-**Récupérer ton contenu existant** (si ton portfolio avait déjà une base avec tes textes, projets, images, CV) :
+**Si tu as déjà du contenu dans une ancienne base**, recopie-le dans Neon :
 ```bash
 pg_dump --no-owner --no-acl "ANCIENNE_DATABASE_URL" > backup.sql
 psql "URL_NEON" < backup.sql
 ```
-Sinon, la base démarre vide : le site affiche le contenu par défaut et tu remplis tout depuis `/admin/` une fois déployé.
-
-> Neon gratuit met la base en veille après quelques minutes sans requête. Le premier appel suivant prend une à deux secondes de plus, c'est normal. Le code gère les connexions coupées pendant la veille.
+Sinon, tu rempliras tout depuis `/admin/` une fois le site en ligne.
 
 ---
 
-## 2. LLM : OpenRouter
+## 2. Clé OpenRouter
 
-1. Compte sur **openrouter.ai** → **Keys** → **Create Key**. Copie la clé (`sk-or-v1-…`).
-2. Le chat utilise par défaut `openrouter/free` : OpenRouter choisit un modèle gratuit disponible à chaque requête.
-   Pour fixer un modèle précis, mets `OPENROUTER_MODEL` (par ex. un modèle se terminant par `:free`) dans Render.
-3. Les modèles gratuits ont des quotas journaliers limités. Si le chat répond « The assistant is unavailable… », regarde l'onglet **Activity** de ton compte OpenRouter.
+Sur **openrouter.ai**, va dans **Keys**, clique **Create Key** et copie la clé `sk-or-v1-…`.
+Le chat utilise `openrouter/free` : OpenRouter choisit un modèle gratuit à chaque question. C'est déjà réglé dans `render.yaml`.
 
 ---
 
-## 3. API : Render
+## 3. Code sur GitHub
 
-1. **render.com** → **New** → **Blueprint** → connecte GitHub et choisis le dépôt.
-   Render lit `render.yaml` et crée le service `portfolio-api` (Docker, plan Free, Frankfurt).
-2. Render demande les variables marquées `sync: false` :
-
-   | Variable | Valeur |
-   |---|---|
-   | `DATABASE_URL` | la connection string Neon de l'étape 1 |
-   | `ADMIN_USERNAME` | ton identifiant admin |
-   | `ADMIN_PASSWORD` | un mot de passe long et unique |
-   | `OPENROUTER_API_KEY` | la clé de l'étape 2 |
-   | `CORS_ORIGIN` | `https://ton-domaine.dev,https://www.ton-domaine.dev` |
-
-   `SESSION_SECRET` est généré automatiquement, `OPENROUTER_MODEL` vaut `openrouter/free`.
-3. Lance le déploiement. Quand il est vert, teste :
-   ```
-   https://portfolio-api.onrender.com/api/healthz      → {"status":"ok"}
-   ```
-   (Render peut ajouter un suffixe au nom ; l'URL exacte est en haut de la page du service.)
-4. **Domaine de l'API** (recommandé) : service → **Settings** → **Custom Domains** → ajoute `api.ton-domaine.dev`.
-   Chez ton registrar, ajoute l'enregistrement DNS que Render affiche :
-   ```
-   api   CNAME   portfolio-api.onrender.com
-   ```
-   Render émet le certificat HTTPS tout seul. Tu peux aussi sauter cette étape et utiliser directement l'URL `onrender.com`.
-
-> **Plan gratuit Render** : le service s'endort après 15 minutes sans visite, et le premier appel suivant prend environ une minute. Pour l'éviter, un moniteur gratuit (UptimeRobot, cron-job.org…) peut appeler `https://api.ton-domaine.dev/api/healthz` toutes les 10 minutes. Un seul service allumé en permanence reste dans les heures gratuites mensuelles de Render.
+Crée un dépôt GitHub vide (public ou privé, Render accepte les deux), puis dans le dossier du projet :
+```bash
+git init && git add . && git commit -m "Deploy on Render"
+git branch -M main
+git remote add origin https://github.com/TON-USER/portfolio.git
+git push -u origin main
+```
 
 ---
 
-## 4. Frontend : GitHub Pages
+## 4. Déployer sur Render
 
-1. Dépôt GitHub → **Settings** → **Pages** → **Source : GitHub Actions**.
-2. **Settings** → **Secrets and variables** → **Actions** → onglet **Variables** → **New repository variable** :
+1. Sur **render.com**, clique **New**, puis **Blueprint**. Connecte GitHub et choisis le dépôt.
+2. Render affiche les deux services (`portfolio-api` et `patrick-ai`) et demande ces valeurs :
 
-   | Variable | Valeur |
-   |---|---|
-   | `VITE_API_URL` | `https://api.ton-domaine.dev` (ou l'URL `onrender.com`), **sans** `/` final |
-   | `PAGES_DOMAIN` | `ton-domaine.dev` |
+   | Service | Variable | Valeur |
+   |---|---|---|
+   | portfolio-api | `DATABASE_URL` | la connection string Neon |
+   | portfolio-api | `ADMIN_USERNAME` | ton identifiant admin |
+   | portfolio-api | `ADMIN_PASSWORD` | un mot de passe long et unique |
+   | portfolio-api | `OPENROUTER_API_KEY` | ta clé OpenRouter |
+   | portfolio-api | `CORS_ORIGIN` | `https://patrick-ai.onrender.com` |
+   | patrick-ai | `VITE_API_URL` | `https://portfolio-api.onrender.com` |
 
-3. Onglet **Actions** → **Deploy frontend to GitHub Pages** → **Run workflow**.
-   Ensuite, chaque `git push` qui touche au frontend redéploie tout seul.
-4. **Domaine** : **Settings** → **Pages** → **Custom domain** → `ton-domaine.dev` → **Save**.
-   Chez ton registrar, ajoute :
-   ```
-   @     A      185.199.108.153
-   @     A      185.199.109.153
-   @     A      185.199.110.153
-   @     A      185.199.111.153
-   @     AAAA   2606:50c0:8000::153
-   @     AAAA   2606:50c0:8001::153
-   @     AAAA   2606:50c0:8002::153
-   @     AAAA   2606:50c0:8003::153
-   www   CNAME  TON-USER.github.io.
-   ```
-   Si ton DNS est chez Cloudflare, mets ces enregistrements en **DNS only** (nuage gris), sinon GitHub ne peut pas émettre le certificat.
-5. Attends que GitHub valide le DNS (de quelques minutes à quelques heures), puis coche **Enforce HTTPS**.
-   Avec un `.dev`, le navigateur refuse le site tant que le certificat n'est pas prêt : c'est normal pendant cette attente.
-6. Conseillé : **Settings du compte GitHub** → **Pages** → **Add a domain** pour vérifier `ton-domaine.dev`. Cela empêche quelqu'un d'autre de l'utiliser sur GitHub Pages.
+   Les deux adresses `onrender.com` découlent des noms des services. `SESSION_SECRET` est généré tout seul.
+3. Clique **Apply**. Le premier déploiement prend quelques minutes.
+4. **Vérifie les adresses réelles**, affichées en haut de la page de chaque service. Si un nom était déjà pris, Render ajoute un suffixe (ex. `patrick-ai-ab12.onrender.com`). Dans ce cas :
+   - corrige `CORS_ORIGIN` dans **portfolio-api**, onglet **Environment** ;
+   - corrige `VITE_API_URL` dans **patrick-ai**, onglet **Environment**, puis lance **Manual Deploy**, puis **Deploy latest commit**. Cette adresse est intégrée au moment du build, donc il faut reconstruire le site.
+5. Teste :
+   - `https://portfolio-api.onrender.com/api/healthz` doit afficher `{"status":"ok"}` ;
+   - `https://patrick-ai.onrender.com` doit afficher le portfolio.
+
+Ensuite, chaque `git push` sur `main` redéploie automatiquement : l'API seulement si le backend change, le site seulement si le frontend change.
+
+> **Plan gratuit** : le site statique ne s'endort jamais. L'API, elle, s'endort après 15 minutes sans visite, et le premier appel suivant prend environ une minute (le site affiche ses données et le chat répond avec ce délai). Pour l'éviter, un moniteur gratuit (UptimeRobot, cron-job.org…) peut appeler `/api/healthz` toutes les 10 minutes.
 
 ---
 
-## 5. Vérifications finales
+## 5. Plus tard : ton domaine `.dev`
 
-- `https://ton-domaine.dev` s'affiche, avec tes sections remplies.
-- Le chat répond à « Qui est Patrick ? » et refuse une question hors sujet.
-- Le formulaire de contact envoie un message, visible dans `/admin/` → Messages.
-- `https://ton-domaine.dev/admin/` → connexion avec `ADMIN_USERNAME` / `ADMIN_PASSWORD`. Recharger une page admin (ex. `/admin/messages`) fonctionne.
-- Le bouton CV télécharge le fichier et les images des projets s'affichent.
+Quand tu auras `patrick-randriamanambola.dev` (par exemple via le GitHub Student Pack et Name.com) :
 
-**En cas de problème**
+1. Dans **patrick-ai**, va dans **Settings**, puis **Custom Domains**, et ajoute `patrick-randriamanambola.dev`. Render ajoute aussi `www` automatiquement.
+2. Ajoute chez Name.com les enregistrements DNS que Render affiche : un pour le domaine racine et un `CNAME` pour `www`. Render émet ensuite le certificat HTTPS tout seul.
+3. *(Optionnel)* Pour l'API, ajoute `api.patrick-randriamanambola.dev` dans **portfolio-api**, puis **Custom Domains**, avec le `CNAME` indiqué. Mets ensuite `VITE_API_URL` à `https://api.patrick-randriamanambola.dev` et redéploie le site.
+4. Dans **portfolio-api**, mets à jour `CORS_ORIGIN` avec toutes les adresses du site :
+   ```
+   https://patrick-randriamanambola.dev,https://www.patrick-randriamanambola.dev,https://patrick-ai.onrender.com
+   ```
+
+---
+
+## 6. Vérifications finales
+
+- Le portfolio s'affiche avec ton contenu.
+- Le chat répond à « Qui est Patrick ? » et refuse une question hors sujet. Le modèle utilisé apparaît dans **Activity** sur openrouter.ai, avec un coût de 0 $.
+- Le formulaire de contact fonctionne, et le message apparaît dans `/admin/`, rubrique Messages.
+- `/admin/` : la connexion fonctionne, et recharger une page comme `/admin/messages` aussi.
+- Le bouton CV et les images des projets fonctionnent.
 
 | Symptôme | Cause probable |
 |---|---|
-| Console navigateur : erreur **CORS** | `CORS_ORIGIN` dans Render ne correspond pas exactement à l'adresse du site (https, www ou non, pas de `/` final). |
-| Le site s'affiche mais aucune donnée | `VITE_API_URL` mal réglée dans GitHub (relance le workflow après correction), ou API endormie : attends une minute. |
-| Chat : « Chat is not configured » | `OPENROUTER_API_KEY` absente dans Render. |
-| Chat : « assistant is unavailable » | Quota gratuit OpenRouter atteint ou modèle indisponible : regarde les logs Render et l'activité OpenRouter. |
-| Déploiement Render en échec au démarrage | `DATABASE_URL` incorrecte : le script de migration s'arrête et l'erreur est dans les logs Render. |
+| Erreur **CORS** dans la console du navigateur | `CORS_ORIGIN` ne correspond pas exactement à l'adresse du site (https, www, pas de `/` final). |
+| Le site s'affiche mais sans données | `VITE_API_URL` est fausse (corrige-la puis redéploie le site), ou l'API est endormie : attends une minute. |
+| Le build du site échoue avec « VITE_API_URL is not set » | La variable est vide dans **patrick-ai**, onglet **Environment**. |
+| Chat : « Chat is not configured » | `OPENROUTER_API_KEY` est absente de **portfolio-api**. |
+| Chat : « assistant is unavailable » | Quota gratuit OpenRouter atteint : regarde les logs de **portfolio-api** et l'activité OpenRouter. |
+| L'API ne démarre pas | `DATABASE_URL` est fausse : l'erreur de migration est dans les logs de **portfolio-api**. |
 
 ---
 
@@ -149,4 +121,3 @@ Sinon, la base démarre vide : le site affiche le contenu par défaut et tu remp
 cp .env.example .env    # remplis au moins DATABASE_URL, SESSION_SECRET, ADMIN_*
 ./run.sh                # portfolio :5173, admin :5174, API :3000
 ```
-Les frontends appellent `http://localhost:3000` (réglé dans `docker-compose.yml`).
