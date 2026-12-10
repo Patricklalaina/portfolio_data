@@ -70,8 +70,16 @@ services:
       - key: VITE_API_URL
         sync: false
     # Real files are always served first; these only catch app routes.
-    # The admin rule must come before the catch-all.
+    # Rules apply top to bottom, so the admin rules must come before the
+    # catch-all. "/admin/*" does not match "/admin" or "/admin/" themselves,
+    # hence the two explicit rules.
     routes:
+      - type: redirect
+        source: /admin
+        destination: /admin/
+      - type: rewrite
+        source: /admin/
+        destination: /admin/index.html
       - type: rewrite
         source: /admin/*
         destination: /admin/index.html

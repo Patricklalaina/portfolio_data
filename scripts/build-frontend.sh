@@ -10,6 +10,10 @@ if [ -z "${VITE_API_URL:-}" ]; then
   exit 1
 fi
 export VITE_API_URL="${VITE_API_URL%/}"
+case "$VITE_API_URL" in
+  https://*|http://*) ;;
+  *) echo "ERROR: VITE_API_URL must start with https:// (got: $VITE_API_URL)" >&2; exit 1 ;;
+esac
 export PORT="${PORT:-3000}"   # vite.config.ts requires it; unused by a build
 
 # Same pnpm version as "packageManager" in package.json, without a global install.

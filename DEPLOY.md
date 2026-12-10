@@ -19,10 +19,11 @@ Dans ce guide, remplace `TON-USER` par ton identifiant GitHub.
 ## 1. Base de données : Neon
 
 1. Sur **neon.tech**, clique **New Project** et choisis la région **AWS Europe Central 1 (Frankfurt)**, la même que Render.
-2. Dans l'onglet **Connect**, copie la *connection string*. Garde `?sslmode=require` à la fin :
+2. Dans l'onglet **Connect**, **désactive « Connection pooling »**, puis copie la *connection string*. L'hôte ne doit pas contenir `-pooler`. Garde `?sslmode=require` à la fin :
    ```
-   postgresql://neondb_owner:xxxx@ep-xxxx-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require
+   postgresql://neondb_owner:xxxx@ep-xxxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
    ```
+   L'API tourne en continu sur Render et n'a pas besoin du pooler. La connexion directe évite aussi que des réglages de session (comme ceux d'un import `pg_dump`) se propagent aux autres connexions.
 3. Les tables sont créées **automatiquement** au démarrage de l'API.
 
 **Si tu as déjà du contenu dans une ancienne base**, recopie-le dans Neon :
@@ -112,6 +113,7 @@ Quand tu auras `patrick-randriamanambola.dev` (par exemple via le GitHub Student
 | Chat : « Chat is not configured » | `OPENROUTER_API_KEY` est absente de **portfolio-api**. |
 | Chat : « assistant is unavailable » | Quota gratuit OpenRouter atteint : regarde les logs de **portfolio-api** et l'activité OpenRouter. |
 | L'API ne démarre pas | `DATABASE_URL` est fausse : l'erreur de migration est dans les logs de **portfolio-api**. |
+| `Migration failed: no schema has been selected to create in` | `search_path` vide sur Neon : utilise l'URL **sans** `-pooler`, puis dans le SQL Editor de Neon lance `ALTER ROLE neondb_owner RESET search_path;`. |
 
 ---
 
