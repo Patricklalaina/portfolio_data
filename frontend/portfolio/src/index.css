@@ -288,3 +288,12 @@
   outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
+
+/* Backend gate: the bar eases toward its estimate as the seconds pass. */
+.gate-bar {
+  transform-origin: left center;
+  transition: transform 1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gate-bar { transition: none; }
+}

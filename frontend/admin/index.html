@@ -13,6 +13,13 @@
     <meta name="twitter:title" content="Admin Panel" />
     <meta name="twitter:description" content="Panneau d'administration du portfolio." />
     <link rel="icon" type="image/svg+xml" href="/favicon.png" />
+    <script>
+      try {
+        var t = localStorage.getItem('admin_theme');
+        if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

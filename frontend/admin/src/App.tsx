@@ -17,6 +17,7 @@ import EducationSection from './pages/sections/education';
 import ResumePage from './pages/resume';
 import AdminLayout from './components/layout/admin-layout';
 import { ThemeProvider } from './contexts/theme-context';
+import { BackendGate } from './components/backend-gate';
 
 setAuthTokenGetter(() => localStorage.getItem('admin_token'));
 
@@ -71,14 +72,16 @@ function Router() {
 function App() {
   return (
     <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
-        </TooltipProvider>
-      </QueryClientProvider>
+      <BackendGate title="Portfolio admin">
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+              <Router />
+            </WouterRouter>
+            <Toaster />
+          </TooltipProvider>
+        </QueryClientProvider>
+      </BackendGate>
     </ThemeProvider>
   );
 }
