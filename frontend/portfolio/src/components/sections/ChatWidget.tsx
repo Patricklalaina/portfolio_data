@@ -108,7 +108,7 @@ export function ChatWidget() {
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1 }}
-        className="fixed bottom-6 right-6 z-40 h-12 w-12 flex items-center justify-center border border-border bg-card text-primary shadow-lg hover:border-primary/50 hover:bg-accent transition-colors"
+        className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full flex items-center justify-center bg-primary text-primary-foreground shadow-lg hover:opacity-90 transition-opacity"
       >
         {isOpen ? <X className="w-5 h-5" /> : <MessageSquare className="w-5 h-5" />}
       </motion.button>
@@ -120,23 +120,23 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-24 right-6 z-40 w-[calc(100vw-3rem)] max-w-sm h-[30rem] max-h-[calc(100vh-8rem)] flex flex-col border border-border bg-background shadow-2xl"
+            className="fixed bottom-24 right-6 z-40 w-[calc(100vw-3rem)] max-w-sm h-[32rem] max-h-[calc(100vh-8rem)] flex flex-col rounded-3xl overflow-hidden border border-border bg-background shadow-2xl"
           >
-            <div className="flex items-start justify-between gap-3 px-4 py-3 border-b border-border bg-card/50">
+            <div className="flex items-center justify-between gap-3 px-4 py-3 bg-secondary">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-8 w-8 shrink-0 border border-border bg-background flex items-center justify-center">
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <div className="h-9 w-9 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
+                  <Sparkles className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground leading-tight">{t.title}</p>
-                  <p className="text-[11px] font-mono text-muted-foreground truncate">{t.subtitle}</p>
+                  <p className="text-sm font-bold text-foreground leading-tight">{t.title}</p>
+                  <p className="text-xs text-muted-foreground truncate">{t.subtitle}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label={t.close}
-                className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                className="h-8 w-8 rounded-full grid place-items-center text-muted-foreground hover:bg-background hover:text-foreground transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -145,7 +145,7 @@ export function ChatWidget() {
             <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
               {messages.length === 0 && (
                 <>
-                  <div className="text-sm text-muted-foreground border border-border bg-card/30 p-3 leading-relaxed">
+                  <div className="mr-auto max-w-[90%] rounded-2xl rounded-bl-md bg-secondary px-4 py-3 text-sm text-foreground leading-relaxed">
                     {t.intro}
                   </div>
                   <div className="flex flex-col gap-2 pt-1">
@@ -154,7 +154,7 @@ export function ChatWidget() {
                         key={s}
                         type="button"
                         onClick={() => send(s)}
-                        className="text-left text-xs font-mono text-muted-foreground border border-border px-3 py-2 hover:border-primary/50 hover:text-primary transition-colors"
+                        className="self-start text-left text-sm font-semibold rounded-full border border-border px-4 py-2 hover:bg-secondary transition-colors"
                       >
                         {s}
                       </button>
@@ -170,8 +170,8 @@ export function ChatWidget() {
                     // whitespace-pre-wrap keeps the assistant's line breaks, which is
                     // what turns its "→ item" lines into an actual list on screen.
                     m.role === "user"
-                      ? "ml-auto max-w-[85%] bg-primary text-primary-foreground px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words"
-                      : "mr-auto max-w-[85%] border border-border bg-card/30 px-3 py-2 text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words"
+                      ? "ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-primary text-primary-foreground px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words"
+                      : "mr-auto max-w-[85%] rounded-2xl rounded-bl-md bg-secondary px-4 py-2.5 text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words"
                   }
                 >
                   {m.content}
@@ -179,14 +179,14 @@ export function ChatWidget() {
               ))}
 
               {isSending && (
-                <div className="mr-auto flex items-center gap-2 border border-border bg-card/30 px-3 py-2">
+                <div className="mr-auto flex items-center gap-2 rounded-2xl rounded-bl-md bg-secondary px-4 py-2.5">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
-                  <span className="text-xs font-mono text-muted-foreground">…</span>
+                  <span className="text-sm text-muted-foreground">…</span>
                 </div>
               )}
 
               {error && (
-                <div className="mr-auto max-w-[85%] border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                <div className="mr-auto max-w-[85%] rounded-2xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
                   {error}
                 </div>
               )}
@@ -197,7 +197,7 @@ export function ChatWidget() {
                 e.preventDefault();
                 send(input);
               }}
-              className="flex items-center gap-2 border-t border-border p-3"
+              className="flex items-center gap-2 p-3"
             >
               <input
                 ref={inputRef}
@@ -206,13 +206,13 @@ export function ChatWidget() {
                 placeholder={t.placeholder}
                 maxLength={500}
                 disabled={isSending}
-                className="flex-1 min-w-0 bg-transparent border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-50"
+                className="flex-1 min-w-0 rounded-full bg-secondary border border-transparent px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary transition-colors disabled:opacity-50"
               />
               <button
                 type="submit"
                 disabled={isSending || !input.trim()}
                 aria-label={t.send}
-                className="h-9 w-9 shrink-0 flex items-center justify-center border border-border text-primary hover:border-primary/50 hover:bg-accent transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
+                className="h-10 w-10 shrink-0 rounded-full flex items-center justify-center bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-40"
               >
                 <Send className="w-4 h-4" />
               </button>

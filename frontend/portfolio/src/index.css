@@ -1,7 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
+/* Self-hosted fonts (bundled by Vite): no request to Google at runtime. */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/figtree';
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -64,6 +63,7 @@
   --font-sans: var(--app-font-sans);
   --font-serif: var(--app-font-serif);
   --font-mono: var(--app-font-mono);
+  --font-display: var(--app-font-display);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -71,170 +71,146 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* ─── Palette ────────────────────────────────────────────────────────────────
+   Light: paper white, navy ink, cobalt accent, mist-blue surfaces.
+   Dark:  night navy with an ice-blue accent (not black: the site stays blue).
+   Values are HSL triplets consumed through hsl(var(--x)). */
 :root {
   color-scheme: light;
-  --button-outline: rgba(0, 0, 0, 0.08);
-  --badge-outline: rgba(0, 0, 0, 0.05);
-
+  --button-outline: rgba(15, 27, 51, 0.08);
+  --badge-outline: rgba(15, 27, 51, 0.05);
   --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(0, 0, 0, 0.03);
-  --elevate-2: rgba(0, 0, 0, 0.06);
+  --elevate-1: rgba(15, 27, 51, 0.03);
+  --elevate-2: rgba(15, 27, 51, 0.06);
 
-  /* Warm off-white background */
-  --background: 40 20% 98%;
-  /* Dark slate foreground for strong readability */
-  --foreground: 240 10% 12%;
-  /* Soft but visible borders */
-  --border: 240 12% 88%;
+  --background: 0 0% 100%;          /* #FFFFFF paper */
+  --foreground: 221 55% 13%;        /* #0F1B33 ink */
+  --border: 220 45% 92%;            /* #E2E8F4 line */
 
-  /* Crisp white cards, lifted off the warm background */
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 12%;
-  --card-border: 240 12% 88%;
+  --card-foreground: 221 55% 13%;
+  --card-border: 220 45% 92%;
 
-  --sidebar: 40 25% 96%;
-  --sidebar-foreground: 240 10% 20%;
-  --sidebar-border: 240 12% 88%;
-  --sidebar-primary: 38 75% 32%;
+  --sidebar: 222 100% 97%;
+  --sidebar-foreground: 221 55% 13%;
+  --sidebar-border: 220 45% 92%;
+  --sidebar-primary: 225 76% 50%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 240 15% 91%;
-  --sidebar-accent-foreground: 240 10% 15%;
-  --sidebar-ring: 38 75% 32%;
+  --sidebar-accent: 222 100% 97%;
+  --sidebar-accent-foreground: 221 55% 13%;
+  --sidebar-ring: 225 76% 50%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 12%;
-  --popover-border: 240 12% 88%;
+  --popover-foreground: 221 55% 13%;
+  --popover-border: 220 45% 92%;
 
-  /* Darkened amber — keeps the brand hue while meeting text contrast on white */
-  --primary: 38 75% 32%;
+  --primary: 225 76% 50%;           /* #1F4FE0 cobalt */
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 240 15% 94%;
-  --secondary-foreground: 240 10% 15%;
+  --secondary: 222 100% 97%;        /* #EEF3FF mist */
+  --secondary-foreground: 221 55% 13%;
 
-  --muted: 240 15% 95%;
-  --muted-foreground: 240 8% 40%;
+  --muted: 222 100% 97%;
+  --muted-foreground: 220 12% 41%;  /* #5B6475 slate */
 
-  --accent: 240 15% 93%;
-  --accent-foreground: 240 10% 15%;
+  --accent: 222 100% 95%;
+  --accent-foreground: 225 76% 40%;
 
-  --destructive: 0 72% 42%;
+  --destructive: 0 72% 45%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 240 12% 85%;
-  --ring: 38 75% 32%;
+  --input: 220 40% 88%;
+  --ring: 225 76% 50%;
 
-  --chart-1: 38 75% 32%;
-  --chart-2: 200 45% 35%;
-  --chart-3: 150 35% 30%;
-  --chart-4: 300 30% 38%;
-  --chart-5: 0 45% 42%;
+  /* Pin tile tints, one per project colour key — all blue, light to deep. */
+  --tile-1: 225 76% 50%;  --tile-1-fg: 0 0% 100%;       /* cobalt */
+  --tile-2: 221 55% 13%;  --tile-2-fg: 217 100% 78%;    /* ink + ice */
+  --tile-3: 219 100% 91%; --tile-3-fg: 225 76% 40%;     /* sky */
+  --tile-4: 222 100% 96%; --tile-4-fg: 221 55% 13%;     /* mist */
+  --tile-5: 214 90% 82%;  --tile-5-fg: 221 55% 13%;     /* cornflower */
 
-  --app-font-sans: 'Inter', sans-serif;
+  --chart-1: 225 76% 50%;
+  --chart-2: 214 90% 62%;
+  --chart-3: 221 55% 13%;
+  --chart-4: 199 80% 45%;
+  --chart-5: 240 50% 60%;
+
+  --app-font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --app-font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
   --app-font-serif: Georgia, serif;
-  --app-font-mono: 'JetBrains Mono', monospace;
-  --radius: 0.25rem;
-  
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.05),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.05);
-  --shadow:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.05),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.05);
-  --shadow-md:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.05),
-    0px 2px 4px -1px hsl(0 0% 0% / 0.05);
-  --shadow-lg:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.05),
-    0px 4px 6px -1px hsl(0 0% 0% / 0.05);
-  --shadow-xl:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.05),
-    0px 8px 10px -1px hsl(0 0% 0% / 0.05);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.05);
+  --app-font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius: 1rem;
+
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px hsl(221 55% 13% / 0.06);
+  --shadow: 0 1px 3px hsl(221 55% 13% / 0.08);
+  --shadow-md: 0 4px 12px hsl(221 55% 13% / 0.08);
+  --shadow-lg: 0 8px 24px hsl(221 55% 13% / 0.10);
+  --shadow-xl: 0 12px 32px hsl(221 55% 13% / 0.12);
+  --shadow-2xl: 0 24px 48px hsl(221 55% 13% / 0.16);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 }
 
-/* Portfolio-matching dark theme with muted amber accent */
 .dark {
   color-scheme: dark;
-  --button-outline: rgba(255, 255, 255, 0.1);
-  --badge-outline: rgba(255, 255, 255, 0.05);
+  --button-outline: rgba(230, 237, 249, 0.1);
+  --badge-outline: rgba(230, 237, 249, 0.06);
+  --elevate-1: rgba(230, 237, 249, 0.03);
+  --elevate-2: rgba(230, 237, 249, 0.06);
 
-  --opaque-button-border-intensity: 9;
-  --elevate-1: rgba(255, 255, 255, 0.03);
-  --elevate-2: rgba(255, 255, 255, 0.06);
+  --background: 218 53% 12%;        /* #0E1A2E night navy */
+  --foreground: 218 63% 94%;        /* #E6EDF9 */
+  --border: 218 37% 22%;            /* #23324D */
 
-  /* Deep near-black background #0A0A0B */
-  --background: 240 5% 4%;
-  /* Muted pale foreground */
-  --foreground: 240 5% 85%;
-  /* Very subtle borders */
-  --border: 240 4% 12%;
-  
-  /* Slightly lighter cards */
-  --card: 240 6% 6%;
-  --card-foreground: 240 5% 85%;
-  --card-border: 240 4% 12%;
+  --card: 218 46% 16%;              /* #16233B */
+  --card-foreground: 218 63% 94%;
+  --card-border: 218 37% 22%;
 
-  --sidebar: 240 6% 6%;
-  --sidebar-foreground: 240 5% 85%;
-  --sidebar-border: 240 4% 12%;
-  --sidebar-primary: 38 60% 55%;
-  --sidebar-primary-foreground: 0 0% 0%;
-  --sidebar-accent: 240 5% 12%;
-  --sidebar-accent-foreground: 240 5% 90%;
-  --sidebar-ring: 38 60% 55%;
+  --sidebar: 218 46% 16%;
+  --sidebar-foreground: 218 63% 94%;
+  --sidebar-border: 218 37% 22%;
+  --sidebar-primary: 217 100% 78%;
+  --sidebar-primary-foreground: 218 53% 12%;
+  --sidebar-accent: 218 40% 20%;
+  --sidebar-accent-foreground: 218 63% 94%;
+  --sidebar-ring: 217 100% 78%;
 
-  --popover: 240 6% 6%;
-  --popover-foreground: 240 5% 85%;
-  --popover-border: 240 4% 12%;
+  --popover: 218 46% 16%;
+  --popover-foreground: 218 63% 94%;
+  --popover-border: 218 37% 22%;
 
-  /* Muted amber accent */
-  --primary: 38 60% 55%;
-  --primary-foreground: 0 0% 0%;
-  
-  --secondary: 240 4% 12%;
-  --secondary-foreground: 240 5% 85%;
-  
-  --muted: 240 4% 10%;
-  --muted-foreground: 240 5% 60%;
-  
-  --accent: 240 4% 12%;
-  --accent-foreground: 240 5% 85%;
-  
-  --destructive: 0 60% 50%;
-  --destructive-foreground: 0 0% 98%;
+  --primary: 217 100% 78%;          /* #8DB8FF ice */
+  --primary-foreground: 218 53% 12%;
 
-  --input: 240 4% 15%;
-  --ring: 38 60% 55%;
-  
-  --chart-1: 38 60% 55%;
-  --chart-2: 200 20% 50%;
-  --chart-3: 150 20% 40%;
-  --chart-4: 300 20% 40%;
-  --chart-5: 0 20% 50%;
+  --secondary: 218 46% 16%;
+  --secondary-foreground: 218 63% 94%;
 
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.1);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.1);
-  --shadow-sm:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.1),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.1),
-    0px 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.1),
-    0px 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-lg:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.1),
-    0px 4px 6px -1px hsl(0 0% 0% / 0.1);
-  --shadow-xl:
-    0px 2px 0px 0px hsl(0 0% 0% / 0.1),
-    0px 8px 10px -1px hsl(0 0% 0% / 0.1);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.1);
+  --muted: 218 46% 16%;
+  --muted-foreground: 218 21% 68%;  /* #9AA8BF */
+
+  --accent: 218 40% 20%;
+  --accent-foreground: 217 100% 85%;
+
+  --destructive: 0 70% 62%;
+  --destructive-foreground: 218 53% 12%;
+
+  --input: 218 37% 26%;
+  --ring: 217 100% 78%;
+
+  --tile-1: 225 70% 55%;  --tile-1-fg: 0 0% 100%;
+  --tile-2: 218 46% 20%;  --tile-2-fg: 217 100% 78%;
+  --tile-3: 220 45% 30%;  --tile-3-fg: 217 100% 88%;
+  --tile-4: 218 46% 16%;  --tile-4-fg: 218 63% 94%;
+  --tile-5: 214 60% 40%;  --tile-5-fg: 0 0% 100%;
+
+  --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.3);
+  --shadow: 0 1px 3px hsl(0 0% 0% / 0.3);
+  --shadow-md: 0 4px 12px hsl(0 0% 0% / 0.3);
+  --shadow-lg: 0 8px 24px hsl(0 0% 0% / 0.35);
+  --shadow-xl: 0 12px 32px hsl(0 0% 0% / 0.4);
+  --shadow-2xl: 0 24px 48px hsl(0 0% 0% / 0.45);
 }
 
 @layer base {
@@ -244,6 +220,12 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--app-font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
   }
   
   html {
@@ -282,325 +264,26 @@
   display: none;
 }
 
-/* ─── Design skins ──────────────────────────────────────────────────────────
-   Every component already consumes semantic tokens (bg-background, text-foreground,
-   border-border …), so a whole visual identity can be swapped by overriding those
-   tokens alone — no component code changes. The base :root/.dark blocks above ARE
-   the "terminal" design; the blocks below override them per skin.
-   The design is applied via data-design on <html>, so it composes with .dark. */
-
-/* ── Editorial: warm paper, serif throughout, ink and burgundy ── */
-[data-design='editorial'] {
-  --app-font-sans: 'Fraunces', Georgia, serif;
-  --app-font-serif: 'Fraunces', Georgia, serif;
-  --app-font-mono: 'JetBrains Mono', monospace;
-  --radius: 0rem;
-
-  --background: 38 44% 96%;
-  --foreground: 25 18% 16%;
-  --border: 30 20% 84%;
-  --card: 38 50% 98%;
-  --card-foreground: 25 18% 16%;
-  --card-border: 30 20% 84%;
-  --popover: 38 50% 98%;
-  --popover-foreground: 25 18% 16%;
-  --popover-border: 30 20% 84%;
-  --primary: 348 62% 36%;
-  --primary-foreground: 38 50% 98%;
-  --secondary: 34 28% 91%;
-  --secondary-foreground: 25 18% 20%;
-  --muted: 34 28% 92%;
-  --muted-foreground: 28 12% 42%;
-  --accent: 34 30% 89%;
-  --accent-foreground: 25 18% 20%;
-  --destructive: 5 65% 42%;
-  --destructive-foreground: 38 50% 98%;
-  --input: 30 20% 80%;
-  --ring: 348 62% 36%;
-  --chart-1: 348 62% 36%;
-  --chart-2: 28 50% 42%;
-  --chart-3: 180 25% 32%;
-  --chart-4: 45 55% 40%;
-  --chart-5: 260 25% 45%;
+/* ─── Board (masonry) ───────────────────────────────────────────────────────
+   Pins flow top-to-bottom in CSS columns, like a Pinterest board. */
+.board {
+  column-gap: 1rem;
+  columns: 2;
 }
-[data-design='editorial'].dark {
-  --background: 25 16% 9%;
-  --foreground: 38 30% 88%;
-  --border: 28 12% 20%;
-  --card: 25 16% 12%;
-  --card-foreground: 38 30% 88%;
-  --card-border: 28 12% 20%;
-  --popover: 25 16% 12%;
-  --popover-foreground: 38 30% 88%;
-  --popover-border: 28 12% 20%;
-  --primary: 350 58% 66%;
-  --primary-foreground: 25 16% 9%;
-  --secondary: 28 12% 18%;
-  --secondary-foreground: 38 30% 88%;
-  --muted: 28 12% 15%;
-  --muted-foreground: 33 15% 62%;
-  --accent: 28 12% 18%;
-  --accent-foreground: 38 30% 88%;
-  --destructive: 5 60% 55%;
-  --destructive-foreground: 38 30% 95%;
-  --input: 28 12% 22%;
-  --ring: 350 58% 66%;
+@media (min-width: 768px) { .board { columns: 3; column-gap: 1.25rem; } }
+@media (min-width: 1100px) { .board { columns: 4; } }
+.board > * {
+  break-inside: avoid;
+  margin-bottom: 1.5rem;
 }
 
-/* ── Soft: rounded, airy, indigo ── */
-[data-design='soft'] {
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: Georgia, serif;
-  --app-font-mono: 'JetBrains Mono', monospace;
-  --radius: 1rem;
-
-  --background: 225 40% 98%;
-  --foreground: 228 26% 22%;
-  --border: 225 26% 89%;
-  --card: 0 0% 100%;
-  --card-foreground: 228 26% 22%;
-  --card-border: 225 26% 89%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 228 26% 22%;
-  --popover-border: 225 26% 89%;
-  --primary: 248 62% 56%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 226 40% 95%;
-  --secondary-foreground: 228 26% 26%;
-  --muted: 226 36% 95%;
-  --muted-foreground: 228 14% 48%;
-  --accent: 250 50% 95%;
-  --accent-foreground: 248 50% 38%;
-  --destructive: 352 68% 52%;
-  --destructive-foreground: 0 0% 100%;
-  --input: 225 26% 86%;
-  --ring: 248 62% 56%;
-  --chart-1: 248 62% 56%;
-  --chart-2: 192 65% 46%;
-  --chart-3: 160 50% 44%;
-  --chart-4: 320 55% 58%;
-  --chart-5: 32 80% 56%;
-}
-[data-design='soft'].dark {
-  --background: 232 28% 10%;
-  --foreground: 222 28% 90%;
-  --border: 232 18% 22%;
-  --card: 232 26% 14%;
-  --card-foreground: 222 28% 90%;
-  --card-border: 232 18% 22%;
-  --popover: 232 26% 14%;
-  --popover-foreground: 222 28% 90%;
-  --popover-border: 232 18% 22%;
-  --primary: 250 82% 72%;
-  --primary-foreground: 232 28% 10%;
-  --secondary: 232 20% 20%;
-  --secondary-foreground: 222 28% 90%;
-  --muted: 232 20% 17%;
-  --muted-foreground: 226 16% 65%;
-  --accent: 250 30% 24%;
-  --accent-foreground: 250 70% 86%;
-  --destructive: 352 62% 60%;
-  --destructive-foreground: 0 0% 100%;
-  --input: 232 18% 26%;
-  --ring: 250 82% 72%;
+.font-display {
+  font-family: var(--app-font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
 }
 
-/* ── Brutalist: zero radius, maximum contrast, electric accent ── */
-[data-design='brutalist'] {
-  --app-font-sans: 'Space Grotesk', 'Inter', sans-serif;
-  --app-font-serif: 'Space Grotesk', sans-serif;
-  --app-font-mono: 'JetBrains Mono', monospace;
-  --radius: 0rem;
-
-  --background: 48 30% 96%;
-  --foreground: 0 0% 4%;
-  --border: 0 0% 4%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 4%;
-  --card-border: 0 0% 4%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 4%;
-  --popover-border: 0 0% 4%;
-  --primary: 232 100% 48%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 48 20% 90%;
-  --secondary-foreground: 0 0% 4%;
-  --muted: 48 18% 91%;
-  --muted-foreground: 0 0% 30%;
-  --accent: 232 100% 94%;
-  --accent-foreground: 232 100% 30%;
-  --destructive: 0 90% 45%;
-  --destructive-foreground: 0 0% 100%;
-  --input: 0 0% 4%;
-  --ring: 232 100% 48%;
-  --chart-1: 232 100% 48%;
-  --chart-2: 0 90% 45%;
-  --chart-3: 145 80% 32%;
-  --chart-4: 42 100% 45%;
-  --chart-5: 285 75% 45%;
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
-[data-design='brutalist'].dark {
-  --background: 0 0% 5%;
-  --foreground: 0 0% 98%;
-  --border: 0 0% 98%;
-  --card: 0 0% 9%;
-  --card-foreground: 0 0% 98%;
-  --card-border: 0 0% 98%;
-  --popover: 0 0% 9%;
-  --popover-foreground: 0 0% 98%;
-  --popover-border: 0 0% 98%;
-  --primary: 68 90% 55%;
-  --primary-foreground: 0 0% 5%;
-  --secondary: 0 0% 14%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 0 0% 12%;
-  --muted-foreground: 0 0% 68%;
-  --accent: 68 40% 18%;
-  --accent-foreground: 68 90% 70%;
-  --destructive: 0 85% 58%;
-  --destructive-foreground: 0 0% 100%;
-  --input: 0 0% 98%;
-  --ring: 68 90% 55%;
-}
-
-/* Brutalist leans on heavier type and flat surfaces rather than soft depth. */
-[data-design='brutalist'] h1,
-[data-design='brutalist'] h2,
-[data-design='brutalist'] h3 {
-  letter-spacing: -0.03em;
-}
-[data-design='brutalist'] * {
-  box-shadow: none !important;
-}
-
-/* ─── Design layouts ────────────────────────────────────────────────────────
-   Structure, not just colour. Sections carry data-sec and their inner
-   containers carry data-l, which gives stable hooks to re-grid, re-orient and
-   re-order the page per design without duplicating any component.
-   <main> is a flex column, so `order` genuinely reshuffles the page. */
-
-/* ── Editorial: single column, magazine reading flow ── */
-[data-design='editorial'] [data-l='hero-grid'] {
-  grid-template-columns: 1fr;
-  gap: 3rem;
-  max-width: 52rem;
-}
-[data-design='editorial'] [data-l='hero-stats'] {
-  grid-template-columns: repeat(3, 1fr);
-}
-[data-design='editorial'] [data-l='projects-grid'] {
-  grid-template-columns: 1fr;
-  gap: 0;
-}
-/* Wide editorial rows: media on the left, copy on the right. */
-@media (min-width: 768px) {
-  [data-design='editorial'] [data-l='project-card'] {
-    flex-direction: row;
-    border-left: 0;
-    border-right: 0;
-    border-bottom: 0;
-  }
-  [data-design='editorial'] [data-l='project-media'] {
-    width: 34%;
-    height: auto;
-    min-height: 13rem;
-    border-bottom: 0;
-    border-right: 1px solid hsl(var(--border));
-    flex-shrink: 0;
-  }
-}
-[data-design='editorial'] [data-l='skills-grid'],
-[data-design='editorial'] [data-l='edu-grid'],
-[data-design='editorial'] [data-l='contact-grid'] {
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-}
-[data-design='editorial'] [data-l='exp-wrap'] {
-  max-width: 46rem;
-}
-/* Reading order: the story of the career first, work samples after. */
-[data-design='editorial'] [data-sec='hero'] { order: 1; }
-[data-design='editorial'] [data-sec='experience'] { order: 2; }
-[data-design='editorial'] [data-sec='education'] { order: 3; }
-[data-design='editorial'] [data-sec='projects'] { order: 4; }
-[data-design='editorial'] [data-sec='skills'] { order: 5; }
-[data-design='editorial'] [data-sec='certifications'] { order: 6; }
-[data-design='editorial'] [data-sec='contact'] { order: 7; }
-
-/* ── Soft: centred hero, roomy two-up cards ── */
-[data-design='soft'] [data-l='hero-grid'] {
-  grid-template-columns: 1fr;
-  justify-items: center;
-  text-align: center;
-  max-width: 48rem;
-  gap: 3rem;
-}
-[data-design='soft'] [data-sec='hero'] p,
-[data-design='soft'] [data-sec='hero'] h1 {
-  margin-left: auto;
-  margin-right: auto;
-}
-[data-design='soft'] [data-l='hero-stats'] {
-  grid-template-columns: repeat(3, 1fr);
-  width: 100%;
-}
-@media (min-width: 768px) {
-  [data-design='soft'] [data-l='projects-grid'] {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2rem;
-  }
-  [data-design='soft'] [data-l='project-media'] {
-    height: 14rem;
-  }
-}
-[data-design='soft'] [data-l='skills-grid'] { gap: 2rem; }
-[data-design='soft'] [data-l='exp-wrap'] { max-width: 56rem; }
-/* Work first: this design is a showcase. */
-[data-design='soft'] [data-sec='hero'] { order: 1; }
-[data-design='soft'] [data-sec='projects'] { order: 2; }
-[data-design='soft'] [data-sec='skills'] { order: 3; }
-[data-design='soft'] [data-sec='experience'] { order: 4; }
-[data-design='soft'] [data-sec='certifications'] { order: 5; }
-[data-design='soft'] [data-sec='education'] { order: 6; }
-[data-design='soft'] [data-sec='contact'] { order: 7; }
-
-/* ── Brutalist: dense grid, cards sharing hard borders, no gaps ── */
-[data-design='brutalist'] [data-l='hero-grid'] {
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  max-width: 72rem;
-}
-[data-design='brutalist'] [data-l='hero-stats'] {
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0;
-}
-[data-design='brutalist'] [data-l='hero-stats'] > * {
-  margin-right: -1px;
-}
-@media (min-width: 768px) {
-  [data-design='brutalist'] [data-l='projects-grid'] {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0;
-  }
-  /* Collapse the seams so the grid reads as one slab. */
-  [data-design='brutalist'] [data-l='project-card'] {
-    margin: 0 -1px -1px 0;
-  }
-  [data-design='brutalist'] [data-l='edu-grid'] {
-    gap: 0;
-  }
-  [data-design='brutalist'] [data-l='edu-grid'] > * {
-    margin: 0 -1px -1px 0;
-  }
-}
-[data-design='brutalist'] [data-l='skills-grid'] { gap: 0; }
-[data-design='brutalist'] [data-l='skills-grid'] > * { margin-right: -1px; }
-[data-design='brutalist'] [data-l='exp-wrap'] { max-width: 64rem; }
-[data-design='brutalist'] [data-l='contact-grid'] { gap: 0; }
-[data-design='brutalist'] [data-sec='hero'] { order: 1; }
-[data-design='brutalist'] [data-sec='projects'] { order: 2; }
-[data-design='brutalist'] [data-sec='experience'] { order: 3; }
-[data-design='brutalist'] [data-sec='skills'] { order: 4; }
-[data-design='brutalist'] [data-sec='education'] { order: 5; }
-[data-design='brutalist'] [data-sec='certifications'] { order: 6; }
-[data-design='brutalist'] [data-sec='contact'] { order: 7; }

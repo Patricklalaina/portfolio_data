@@ -1,188 +1,113 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Mail, ArrowUpRight, CheckCircle2, Link as LinkIcon } from "lucide-react";
+import { Mail, CheckCircle2, Link as LinkIcon } from "lucide-react";
 import { ResolvedIcon } from "@/lib/icon-utils";
 import { useGetProfile, useSendContactMessage } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const DEFAULT_CONTACT_MESSAGE =
-  "I'm currently open to new opportunities. Whether you have a question, a project proposal, or just want to say hi, I'll try my best to get back to you!";
+  "Open to new opportunities in data and AI. Send me a message about a role, a project or a question, and I'll get back to you.";
+
+const FIELD =
+  "w-full rounded-2xl bg-secondary px-4 py-3 text-base text-foreground placeholder:text-muted-foreground border border-transparent focus:outline-none focus:border-primary transition-colors";
 
 export function Contact() {
   const { data: profile, isLoading } = useGetProfile();
   const mutation = useSendContactMessage();
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    mutation.mutate({ data: { name: formData.name, email: formData.email, message: formData.message } });
-  };
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
 
   const contactMethods = Array.isArray(profile?.contactInfo) ? profile.contactInfo : [];
   const socialLinks = Array.isArray(profile?.socialLinks) ? profile.socialLinks : [];
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    mutation.mutate({ data: form });
+  };
+
   return (
-    <section id="contact" data-sec="contact" className="py-24 relative bg-card/10 border-t border-border">
-      <div className="max-w-6xl mx-auto px-6">
-        <div data-l="contact-grid" className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          
-          {/* Left Column */}
-          <div>
-            <div className="mb-10">
-              <h2 className="text-3xl font-bold tracking-tight mb-2">Get in touch</h2>
-              <p className="text-muted-foreground font-mono text-sm">/ Let's build something together</p>
-            </div>
-            
-            <p className="text-muted-foreground mb-12 max-w-md leading-relaxed">
-              {isLoading ? <Skeleton className="h-16 w-full" /> : (profile?.contactMessage || DEFAULT_CONTACT_MESSAGE)}
-            </p>
-
-            <div className="flex flex-col gap-4">
-              {isLoading ? (
-                Array.from({ length: 3 }).map((_, idx) => (
-                  <div key={idx} className="flex items-center justify-between p-4 border border-border bg-card/30">
-                    <div className="flex items-center gap-4">
-                      <Skeleton className="w-8 h-8 rounded-sm" />
-                      <div>
-                        <Skeleton className="h-3 w-16 mb-2" />
-                        <Skeleton className="h-4 w-32" />
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : contactMethods.length === 0 ? (
-                <p className="text-sm text-muted-foreground font-mono">No contact info added yet.</p>
-              ) : (
-                contactMethods.map((method) => {
-                  const Wrapper = method.url ? "a" : "div";
-                  return (
-                    <Wrapper
-                      key={method.id}
-                      {...(method.url ? { href: method.url } : {})}
-                      className="flex items-center justify-between p-4 border border-border bg-card/30 hover:border-primary/50 hover:bg-card/50 transition-colors group"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="p-2 border border-border bg-background group-hover:border-primary/30 transition-colors">
-                          <ResolvedIcon iconKey={method.iconKey} fallback={Mail} className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-mono text-muted-foreground mb-1">{method.label}</p>
-                          <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{method.value}</p>
-                        </div>
-                      </div>
-                      {method.url && <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />}
-                    </Wrapper>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Social links — managed separately from Contact Info above */}
-            {!isLoading && socialLinks.length > 0 && (
-              <div className="flex items-center gap-4 mt-8 pt-8 border-t border-border">
-                <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Connect</span>
-                <div className="flex items-center gap-3">
-                  {socialLinks.map((social) => (
-                    <a
-                      key={social.id}
-                      href={social.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={social.platform}
-                      className="p-2 border border-border bg-card/30 text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
-                    >
-                      <ResolvedIcon iconKey={social.iconKey} fallback={LinkIcon} className="w-4 h-4" />
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right Column (Form) */}
-          <div className="relative">
-            {mutation.isSuccess ? (
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="h-full border border-border bg-card/30 p-8 flex flex-col items-center justify-center text-center min-h-[400px]"
-              >
-                <div className="w-16 h-16 border-2 border-primary/20 bg-primary/10 rounded-full flex items-center justify-center mb-6">
-                  <CheckCircle2 className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-2xl font-bold mb-2">Message Sent</h3>
-                <p className="text-muted-foreground mb-8 max-w-xs">
-                  Thank you for reaching out. I'll get back to you as soon as possible.
-                </p>
-                <button 
-                  onClick={() => { mutation.reset(); setFormData({ name: "", email: "", message: "" }); }}
-                  className="text-xs font-mono text-primary hover:text-primary/80 underline decoration-primary/30 underline-offset-4"
-                >
-                  Send another message
-                </button>
-              </motion.div>
+    <section id="contact" data-sec="contact" className="w-full max-w-7xl mx-auto px-4 sm:px-6 py-12 scroll-mt-20">
+      <div className="rounded-[2rem] bg-primary text-primary-foreground p-6 sm:p-10 lg:p-14 grid gap-10 lg:grid-cols-2">
+        <div>
+          <h2 className="text-4xl sm:text-5xl font-extrabold leading-none">Let's talk</h2>
+          <div className="mt-5 text-lg leading-relaxed opacity-90 max-w-[48ch]">
+            {isLoading ? (
+              <Skeleton className="h-16 w-full rounded-2xl" />
             ) : (
-              <form onSubmit={handleSubmit} className="border border-border bg-card/30 p-8 flex flex-col gap-6">
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="name" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Name</label>
-                  <input 
-                    id="name"
-                    type="text" 
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="bg-background border border-border px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-colors text-foreground"
-                    placeholder="Jane Doe"
-                  />
-                </div>
-                
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="email" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Email</label>
-                  <input 
-                    id="email"
-                    type="email" 
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    className="bg-background border border-border px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-colors text-foreground"
-                    placeholder="jane@example.com"
-                  />
-                </div>
-                
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="message" className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Message</label>
-                  <textarea 
-                    id="message"
-                    required
-                    rows={5}
-                    value={formData.message}
-                    onChange={(e) => setFormData({...formData, message: e.target.value})}
-                    className="bg-background border border-border px-4 py-3 text-sm focus:outline-none focus:border-primary/50 transition-colors resize-none text-foreground"
-                    placeholder="How can I help you?"
-                  />
-                </div>
-                
-                <button 
-                  type="submit" 
-                  disabled={mutation.isPending}
-                  className="mt-2 bg-primary text-primary-foreground font-medium py-3 px-4 hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center border border-transparent"
-                >
-                  {mutation.isPending ? (
-                    <span className="flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin"></span>
-                      Sending...
-                    </span>
-                  ) : (
-                    "Send Message"
-                  )}
-                </button>
-                {mutation.isError && (
-                  <p className="text-destructive text-sm text-center mt-2">Failed to send message. Please try again.</p>
-                )}
-              </form>
+              profile?.contactMessage || DEFAULT_CONTACT_MESSAGE
             )}
           </div>
 
+          <div className="mt-8 flex flex-wrap gap-2">
+            {contactMethods.map((method) => {
+              const Wrapper = method.url ? "a" : "span";
+              return (
+                <Wrapper
+                  key={method.id}
+                  {...(method.url ? { href: method.url } : {})}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/15 px-4 py-2 text-sm font-semibold hover:bg-primary-foreground/25 transition-colors"
+                >
+                  <ResolvedIcon iconKey={method.iconKey} fallback={Mail} className="w-4 h-4" />
+                  {method.value}
+                </Wrapper>
+              );
+            })}
+            {socialLinks.map((social) => (
+              <a
+                key={social.id}
+                href={social.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/15 px-4 py-2 text-sm font-semibold hover:bg-primary-foreground/25 transition-colors"
+              >
+                <ResolvedIcon iconKey={social.iconKey} fallback={LinkIcon} className="w-4 h-4" />
+                {social.platform}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-background text-foreground p-6 sm:p-8">
+          {mutation.isSuccess ? (
+            <div className="h-full min-h-[320px] flex flex-col items-center justify-center text-center">
+              <CheckCircle2 className="w-12 h-12 text-primary" />
+              <h3 className="mt-4 text-2xl font-extrabold">Message sent</h3>
+              <p className="mt-2 text-muted-foreground max-w-xs">Thanks for reaching out. You'll get a reply by email.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  mutation.reset();
+                  setForm({ name: "", email: "", message: "" });
+                }}
+                className="mt-6 rounded-full bg-secondary px-5 py-2.5 text-sm font-semibold hover:bg-accent transition-colors"
+              >
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div>
+                <label htmlFor="name" className="block text-sm font-semibold mb-1.5">Name</label>
+                <input id="name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={FIELD} placeholder="Jane Doe" />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-semibold mb-1.5">Email</label>
+                <input id="email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={FIELD} placeholder="jane@company.com" />
+              </div>
+              <div>
+                <label htmlFor="message" className="block text-sm font-semibold mb-1.5">Message</label>
+                <textarea id="message" required rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={`${FIELD} resize-none`} placeholder="What would you like to talk about?" />
+              </div>
+              <button
+                type="submit"
+                disabled={mutation.isPending}
+                className="mt-1 h-12 rounded-full bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {mutation.isPending ? "Sending…" : "Send message"}
+              </button>
+              {mutation.isError && (
+                <p className="text-sm text-destructive text-center">The message wasn't sent. Check your connection and try again.</p>
+              )}
+            </form>
+          )}
         </div>
       </div>
     </section>
