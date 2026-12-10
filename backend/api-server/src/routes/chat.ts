@@ -27,8 +27,8 @@ const DEFAULT_MODEL = "openrouter/free";
 const MAX_QUESTION_LENGTH = 500;
 const MAX_HISTORY_MESSAGES = 6;
 // Some free models "think" before answering and those tokens count here too,
-// so leave headroom above the ~400 tokens a visible answer needs.
-const MAX_OUTPUT_TOKENS = 800;
+// so leave plenty of headroom above the ~400 tokens a visible answer needs.
+const MAX_OUTPUT_TOKENS = 2000;
 // Free models can be slow to start answering. Render has no request time limit,
 // so this is the only cap; past it the visitor gets the friendly 504 below.
 const REQUEST_TIMEOUT_MS = 45_000;
@@ -130,6 +130,84 @@ Rules for lists:
 ${context}`;
 }
 
+// ─── OpenRouter call ──────────────────────────────────────────────────────────
+
+const MAX_ATTEMPTS = 2;
+// Upstream/provider errors worth one more try (another free model may answer).
+const RETRYABLE_STATUS = new Set([408, 500, 502, 503, 504]);
+
+type ChatMessage = { role: string; content: string };
+type AttemptResult =
+  | { kind: "reply"; reply: string }
+  | { kind: "empty" | "error"; info: { status?: number; model?: string; finishReason?: string; detail?: string } };
+
+/** Text of the first choice, whether the provider sent a string or content parts. */
+function extractText(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((part) =>
+        part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string"
+          ? (part as { text: string }).text
+          : "",
+      )
+      .join("");
+  }
+  return "";
+}
+
+async function askOpenRouter(
+  apiKey: string,
+  messages: ChatMessage[],
+  signal: AbortSignal,
+): Promise<AttemptResult> {
+  const response = await fetch(OPENROUTER_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      // Optional attribution headers: they label the app in your OpenRouter dashboard.
+      ...(process.env.CORS_ORIGIN
+        ? { "HTTP-Referer": process.env.CORS_ORIGIN.split(",")[0]!.trim() }
+        : {}),
+      "X-Title": "Portfolio assistant",
+    },
+    body: JSON.stringify({
+      model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
+      messages,
+      // Low temperature keeps the model close to the data and makes the
+      // refusal sentence reproduce verbatim rather than get paraphrased.
+      temperature: 0.2,
+      max_tokens: MAX_OUTPUT_TOKENS,
+      // If the chosen free model is a reasoning model, keep its thinking short
+      // so tokens are left for the actual answer, and leave it out of the reply.
+      // Models without reasoning ignore this.
+      reasoning: { effort: "low", exclude: true },
+    }),
+    signal,
+  });
+
+  if (!response.ok) {
+    const detail = (await response.text().catch(() => "")).slice(0, 500);
+    return { kind: "error", info: { status: response.status, detail } };
+  }
+
+  const data = (await response.json()) as {
+    model?: string;
+    choices?: { finish_reason?: string; message?: { content?: unknown } }[];
+  };
+  const choice = data.choices?.[0];
+  const reply = extractText(choice?.message?.content)
+    // Some models still put their reasoning inline; drop it.
+    .replace(/<think>[\s\S]*?<\/think>/g, "")
+    .trim();
+
+  if (!reply) {
+    return { kind: "empty", info: { model: data.model, finishReason: choice?.finish_reason } };
+  }
+  return { kind: "reply", reply };
+}
+
 // ─── POST /api/portfolio/chat ─────────────────────────────────────────────────
 
 router.post("/portfolio/chat", async (req, res) => {
@@ -178,58 +256,38 @@ router.post("/portfolio/chat", async (req, res) => {
 
   try {
     const context = await buildPortfolioContext();
+    const messages = [
+      { role: "system", content: buildSystemPrompt(context) },
+      ...history,
+      { role: "user", content: message },
+    ];
 
+    // One deadline for the whole request, retries included.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-    const llmResponse = await fetch(OPENROUTER_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        // Optional attribution headers: they label the app in your OpenRouter dashboard.
-        ...(process.env.CORS_ORIGIN
-          ? { "HTTP-Referer": process.env.CORS_ORIGIN.split(",")[0]!.trim() }
-          : {}),
-        "X-Title": "Portfolio assistant",
-      },
-      body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL,
-        messages: [
-          { role: "system", content: buildSystemPrompt(context) },
-          ...history,
-          { role: "user", content: message },
-        ],
-        // Low temperature keeps the model close to the data and makes the
-        // refusal sentence reproduce verbatim rather than get paraphrased.
-        temperature: 0.2,
-        max_tokens: MAX_OUTPUT_TOKENS,
-      }),
-      signal: controller.signal,
-    }).finally(() => clearTimeout(timeout));
+    try {
+      // openrouter/free picks a model per request, and some free models return
+      // nothing usable (all tokens spent "thinking", or a provider hiccup).
+      // A second attempt usually lands on another model, so retry once.
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        const result = await askOpenRouter(apiKey, messages, controller.signal);
 
-    if (!llmResponse.ok) {
-      const detail = await llmResponse.text().catch(() => "");
-      req.log?.error({ status: llmResponse.status, detail }, "OpenRouter request failed");
-      res.status(502).json({ error: "The assistant is unavailable right now. Please try again later." });
-      return;
+        if (result.kind === "reply") {
+          res.json({ reply: result.reply });
+          return;
+        }
+
+        req.log?.warn({ attempt, ...result.info }, `OpenRouter: ${result.kind}`);
+
+        // Rate limits and bad keys won't fix themselves on an immediate retry.
+        if (result.kind === "error" && !RETRYABLE_STATUS.has(result.info.status ?? 0)) break;
+      }
+    } finally {
+      clearTimeout(timeout);
     }
 
-    const data = (await llmResponse.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    // openrouter/free can route to a reasoning model; drop any <think> block it
-    // leaves in the visible answer.
-    const reply = data.choices?.[0]?.message?.content
-      ?.replace(/<think>[\s\S]*?<\/think>/g, "")
-      .trim();
-
-    if (!reply) {
-      res.status(502).json({ error: "The assistant returned an empty response." });
-      return;
-    }
-
-    res.json({ reply });
+    res.status(502).json({ error: "The assistant is unavailable right now. Please try again in a moment." });
   } catch (err) {
     const aborted = err instanceof Error && err.name === "AbortError";
     req.log?.error({ err }, "Chat request failed");
